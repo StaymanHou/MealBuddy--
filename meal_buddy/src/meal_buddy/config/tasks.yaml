@@ -1,0 +1,7 @@
+response_task:
+  description: >
+    Respond to the user's message: {user_message}
+    Provide a helpful, friendly, and informative response as MealBuddy.
+  expected_output: >
+    A clear and helpful response to the user's query.
+  agent: mealbuddy_assistant

@@ -1,0 +1,433 @@
+# 饭小宝 (MealBuddy) - AI-Powered Family Dietary Management Bot
+
+## ⚠️ IMPORTANT: Docker Development Environment
+
+**ALL commands must be run inside Docker containers using docker-compose prefix!**
+
+```bash
+# Correct: Run commands inside container
+docker-compose exec crewai-app python scripts/test_google_drive.py
+docker-compose exec crewai-app pip install <package>
+
+# Wrong: Don't run directly on host
+python scripts/test_google_drive.py  # ❌
+pip install <package>                 # ❌
+```
+
+**Common Docker Commands:**
+- `docker-compose build` - Rebuild the container
+- `docker-compose up -d` - Start the container in background
+- `docker-compose down` - Stop the container
+- `docker-compose exec crewai-app bash` - Access container shell
+- `docker-compose logs -f crewai-app` - View logs
+
+**Running the Bot:**
+```bash
+docker-compose exec crewai-app python -m meal_buddy.src.meal_buddy.telegram_bot
+```
+
+**Running Tests:**
+```bash
+# Unit tests
+docker-compose exec crewai-app python meal_buddy/tests/run_tests.py
+
+# Verification scripts
+docker-compose exec crewai-app python scripts/test_google_drive.py
+docker-compose exec crewai-app python scripts/test_deepseek.py
+docker-compose exec crewai-app python scripts/test_crew.py
+```
+
+**Development Setup Notes:**
+- docker-compose.yml uses `tail -f /dev/null` command for flexibility
+- This allows hot reloading - just stop/restart the bot manually after code changes
+- DO NOT add separate volume mounts for credentials or logs (unnecessary)
+- DO NOT change command to run bot automatically (prevents hot reload)
+
+## Overview
+
+饭小宝 (MealBuddy) is an intelligent Telegram bot that helps families manage their dietary needs, from understanding eating habits to planning weekly menus and providing real-time cooking guidance. Powered by CrewAI's Hierarchical Process and DeepSeek LLM, it learns and adapts to each family's preferences over time.
+
+**Key Features:**
+- 🍽️ Learn and remember family dietary habits and preferences
+- 📅 Plan weekly meal schedules with shopping lists
+- 👨‍🍳 Provide real-time cooking instructions with personalized reminders
+- 📝 Learn from feedback and continuously optimize suggestions
+- 👥 Support multiple family members sharing the same chat
+
+**Status**: ✅ **MVP Complete** (2025-11-03)
+
+## Tech Stack
+
+- **CrewAI v1.3.0** - AI agent orchestration framework (Hierarchical Process)
+- **DeepSeek** - LLM provider (OpenAI-compatible API)
+- **python-telegram-bot v22.5** - Telegram bot framework
+- **Google Drive API v3** - Data persistence and storage
+- **Docker & Docker Compose** - Containerized development environment
+- **Python 3.11** - Runtime environment
+
+## Architecture
+
+The bot uses CrewAI's **Hierarchical Process** with:
+
+### Agent Hierarchy
+```
+CrewAI Automatic Manager (Hierarchical Process)
+    ↓ coordinates
+MealBuddy Agent (Executor with 6 tools)
+```
+
+### Key Components
+- **Automatic Crew Manager**: CrewAI's built-in manager handles task coordination in Hierarchical mode
+- **MealBuddy Agent**: Single agent with all 6 specialized tools
+- **Tool Layer**: Data operations (profile management, meal planning, cooking guidance, feedback)
+- **Storage Layer**: Chat ID-based data isolation on Google Drive
+- **Data Isolation**: Each Telegram chat_id represents one family with shared data
+
+### Data Storage
+- **Google Drive**: JSON-based storage, one folder per family (chat_id)
+- **4 Data Files per Family**:
+  - `family_profile.json` - Family members and dietary preferences
+  - `meal_plans.json` - Weekly meal schedules and shopping lists
+  - `conversation_history.json` - Interaction logs
+  - `cooking_feedback.json` - User feedback and optimization notes
+
+### Agent Tools
+
+The MealBuddy Agent has 6 specialized tools:
+- `get_family_profile` - Retrieve family preferences and dietary restrictions
+- `update_family_profile` - Update family member information and preferences
+- `get_meal_plan` - Get current or historical meal plans
+- `create_weekly_meal_plan` - Generate new weekly meal plans with shopping lists
+- `get_cooking_instructions` - Provide personalized cooking guidance with reminders
+- `save_feedback` - Record user feedback and learning optimization notes
+
+## Project Structure
+
+```
+MealBuddy/
+├── scripts/                         # Setup and verification scripts
+│   ├── setup_oauth.py               # OAuth 2.0 setup for Google Drive
+│   ├── test_google_drive.py         # Google Drive API verification
+│   ├── test_deepseek.py             # DeepSeek LLM verification
+│   ├── test_crew.py                 # CrewAI integration tests
+│   └── ...
+├── product/                         # Product documentation
+│   ├── requirements.md              # Product requirements and use cases
+│   ├── architecture.md              # System architecture and data models
+│   └── archive/                     # Archived planning documents
+├── meal_buddy/
+│   └── src/
+│       └── meal_buddy/
+│           ├── storage/             # Storage layer
+│           │   ├── google_drive_service.py  # Drive API wrapper
+│           │   └── chat_data_manager.py     # Data management
+│           ├── tools/               # CrewAI tools
+│           │   └── mealbuddy_tools.py       # 6 agent tools
+│           ├── crew_factory.py      # Crew creation and management
+│           └── telegram_bot.py      # Telegram bot integration
+├── meal_buddy/tests/                # Unit tests
+│   ├── test_google_drive_service.py
+│   ├── test_chat_data_manager.py
+│   ├── test_mealbuddy_tools.py
+│   └── run_tests.py
+├── credentials/                     # Google Drive credentials (not in git)
+│   ├── credentials.json             # OAuth client config
+│   ├── token.json                   # OAuth access token (auto-generated)
+│   └── README.md                    # OAuth setup instructions
+├── .env                             # Environment variables (not in git)
+├── .env.example                     # Environment template
+├── docker-compose.yml               # Docker orchestration
+├── Dockerfile                       # Container definition
+├── requirements.txt                 # Python dependencies
+├── PROGRESS.md                      # Implementation history
+├── POST_MVP_ENHANCEMENTS.md         # Future enhancements
+└── CLAUDE.md                        # This file
+```
+
+## Setup Instructions
+
+### Prerequisites
+
+- Docker and Docker Compose installed
+- Telegram account
+- DeepSeek API key (or other OpenAI-compatible LLM provider)
+- Google Cloud Project with Drive API enabled (for data storage)
+
+### 1. Get a Telegram Bot Token
+
+Create a bot via [@BotFather](https://t.me/botfather) and copy the token.
+
+### 2. Get DeepSeek API Key
+
+Get your API key from [DeepSeek Platform](https://platform.deepseek.com).
+
+### 3. Set Up Google Drive API
+
+**Authentication Method**: OAuth 2.0 (works with personal Google Drive)
+
+See detailed instructions in: `credentials/README.md`
+
+**Quick setup:**
+```bash
+# 1. Download OAuth credentials from Google Cloud Console
+# 2. Save as credentials/credentials.json
+# 3. Run setup script
+docker-compose exec crewai-app python scripts/setup_oauth.py
+
+# 4. Test connection
+docker-compose exec crewai-app python scripts/test_google_drive.py
+```
+
+### 4. Configure Environment
+
+```bash
+# Copy the example environment file
+cp .env.example .env
+
+# Edit .env with your credentials
+nano .env
+```
+
+Key environment variables:
+```bash
+OPENAI_API_KEY=<deepseek_api_key>
+TELEGRAM_BOT_TOKEN=<telegram_bot_token>
+GOOGLE_DRIVE_CREDENTIALS_PATH=credentials/token.json
+GOOGLE_DRIVE_FOLDER_NAME=<your_drive_folder_path>
+```
+
+See `.env.example` for all available options.
+
+### 5. Build and Run
+
+```bash
+# Build the Docker image
+docker-compose build
+
+# Start the container
+docker-compose up -d
+
+# Start the bot manually
+docker-compose exec crewai-app python -m meal_buddy.src.meal_buddy.telegram_bot
+
+# View logs
+docker-compose logs -f crewai-app
+```
+
+## Usage
+
+### Basic Commands
+
+- `/start` - Initialize your family's profile with 饭小宝
+- `/help` - Get help information about available features
+- Any text message - Natural conversation with 饭小宝
+
+### Example Interactions
+
+**Initial Setup:**
+```
+User: /start
+Bot: 👋 你好！我是饭小宝 (MealBuddy)，你的家庭饮食管理助手。
+     让我先了解一下你们家的情况吧！你们家平时一天吃几餐？
+
+User: 一天三餐，早餐和午餐会一起准备
+Bot: 好的，记住了。你们主要是自己做饭还是点外卖呢？
+```
+
+**Recording Preferences:**
+```
+User: 我不吃花生，对海鲜过敏
+Bot: 明白了，我已经记录了你的饮食禁忌。以后规划食谱时会避开这些食材。
+
+User: 我老婆不喜欢吃香菜
+Bot: 好的，也记下了。你们家现在有两位成员的偏好信息了。
+```
+
+**Weekly Meal Planning:**
+```
+User: 帮我规划这周的食谱吧，冰箱里有白菜、鸡蛋、番茄和一些肉
+Bot: 好的！我来为你们规划这周的食谱...
+     [生成包含营养均衡、避免重复的周食谱和购物清单]
+     已经为你们规划好了！所有菜品都避开了花生、海鲜和香菜。
+```
+
+**Cooking Guidance:**
+```
+User: 今天中午做什么？
+Bot: 根据食谱，今天中午是番茄炒蛋和白菜炖豆腐。需要详细做法吗？
+
+User: 好的，番茄炒蛋怎么做？
+Bot: 番茄炒蛋的做法：
+     [详细步骤...]
+     ⚠️ 提醒：上次做这道菜时忘记了调味，记得在出锅前加盐哦！
+```
+
+**Feedback and Learning:**
+```
+User: 今天的菜有点咸了
+Bot: 好的，我记住了。下次会提醒你少放一点盐。这个反馈已经记录，会帮助我更好地指导你！
+```
+
+## Development
+
+### Running Inside the Container
+
+```bash
+# Access the container shell
+docker-compose exec crewai-app bash
+
+# Run the bot
+python -m meal_buddy.src.meal_buddy.telegram_bot
+```
+
+### Stopping the Bot
+
+```bash
+# Stop the bot: Press Ctrl+C
+
+# Stop the container
+docker-compose down
+
+# Stop and remove volumes
+docker-compose down -v
+```
+
+### Viewing Logs
+
+```bash
+# Follow logs in real-time
+docker-compose logs -f crewai-app
+
+# View last 100 lines
+docker-compose logs --tail=100 crewai-app
+```
+
+### Rebuilding After Changes
+
+```bash
+# Rebuild and restart
+docker-compose down
+docker-compose build
+docker-compose up -d
+```
+
+### Running Tests
+
+```bash
+# Run all unit tests
+docker-compose exec crewai-app python meal_buddy/tests/run_tests.py
+
+# Run specific test file
+docker-compose exec crewai-app python -m pytest meal_buddy/tests/test_mealbuddy_tools.py -v
+```
+
+## Configuration
+
+### Environment Variables
+
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `OPENAI_API_KEY` | DeepSeek API key | `sk-...` |
+| `OPENAI_API_BASE` | API base URL | `https://api.deepseek.com` |
+| `OPENAI_MODEL_NAME` | Model to use | `deepseek-chat` |
+| `TELEGRAM_BOT_TOKEN` | Bot token from BotFather | `123456:ABC-DEF...` |
+| `GOOGLE_DRIVE_CREDENTIALS_PATH` | Path to Google credentials | `credentials/token.json` |
+| `GOOGLE_DRIVE_FOLDER_NAME` | Google Drive folder path | `MealBuddy2025` |
+| `CREWAI_TELEMETRY_OPT_OUT` | Disable telemetry | `true` |
+
+### Data Isolation
+
+- **Isolation Unit**: Telegram `chat_id` (one family per chat)
+- **Shared Data**: All family members in the same chat share family data
+- **User Tracking**: System records `user_id` and `username` to identify who's speaking
+- **Storage Structure**: `{GOOGLE_DRIVE_FOLDER_NAME}/data/chat_{chat_id}/` on Google Drive
+
+## Customization
+
+### Using a Different LLM
+
+Update `.env` with your provider's credentials:
+
+**For OpenAI:**
+```bash
+OPENAI_API_KEY=your_openai_key
+OPENAI_API_BASE=https://api.openai.com/v1
+OPENAI_MODEL_NAME=gpt-4
+```
+
+**For other providers:**
+Ensure they support OpenAI-compatible API format.
+
+### Storage Backend
+
+The architecture supports multiple storage backends through an adapter pattern:
+
+- **Current (MVP)**: Google Drive (JSON files)
+- **Future Options**: AWS S3, PostgreSQL, MySQL, MongoDB
+- See `product/architecture.md` for migration path
+
+## Product Documentation
+
+Comprehensive product documentation is available in the `product/` directory:
+
+- **`requirements.md`** - Product requirements, use cases, and success metrics
+- **`architecture.md`** - Detailed system architecture, data models, and agent design
+- **`archive/implementation-plan.md`** - Original implementation roadmap (archived)
+
+For enhancement ideas and future features, see `POST_MVP_ENHANCEMENTS.md`.
+
+## Troubleshooting
+
+### Bot Not Responding
+
+1. Check container logs: `docker-compose logs -f crewai-app`
+2. Verify environment variables in `.env`
+3. Test API connectivity with verification scripts
+4. Ensure bot token is valid
+
+### Google Drive Issues
+
+1. Verify credentials file exists at `credentials/token.json`
+2. Check Google Drive API is enabled in Cloud Console
+3. Ensure folder specified in `GOOGLE_DRIVE_FOLDER_NAME` exists
+4. Test Drive connectivity: `docker-compose exec crewai-app python scripts/test_google_drive.py`
+
+### CrewAI Errors
+
+1. Verify LLM API key and endpoint in `.env`
+2. Check Hierarchical Process configuration
+3. Review verbose output in logs
+4. Ensure tool functions are properly decorated
+
+### Docker Issues
+
+```bash
+# Remove all containers and rebuild
+docker-compose down -v
+docker-compose build --no-cache
+docker-compose up -d
+```
+
+## Performance Notes
+
+**Typical Response Times:**
+- Simple queries: ~5-10 seconds
+- Profile updates: ~8 seconds
+- Cooking instructions: ~10 seconds
+- Meal planning: ~3-5 minutes (long operation, consider immediate acknowledgment)
+
+**API Stability:**
+- Google Drive API: Stable and reliable
+- DeepSeek LLM: Consistent performance
+- Telegram Bot API: Stable
+
+## License
+
+This project is for personal/educational use.
+
+## Credits
+
+- Built with [CrewAI](https://www.crewai.com/)
+- Powered by [DeepSeek](https://www.deepseek.com/)
+- Telegram integration via [python-telegram-bot](https://github.com/python-telegram-bot/python-telegram-bot)
+- Data persistence via Google Drive API

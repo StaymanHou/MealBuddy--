@@ -1,0 +1,19 @@
+services:
+  crewai-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mealbuddy-crewai
+    volumes:
+      - .:/app
+      - /app/__pycache__
+      - /app/.venv
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+      - CREWAI_TELEMETRY_OPT_OUT=true
+    stdin_open: true
+    tty: true
+    working_dir: /app
+    command: tail -f /dev/null
