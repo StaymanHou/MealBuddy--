@@ -282,7 +282,14 @@ class TestHarness:
         run_id: int
     ):
         """
-        Save test artifacts for debugging.
+        Save comprehensive test artifacts for debugging and human review.
+
+        Saves:
+        - Full conversation log with expected outcomes
+        - Tool calls made by agent
+        - Final data state (family profile, meal plans, etc.)
+        - Model configuration
+        - Timestamps and execution metrics
 
         Args:
             storage_path: Path to storage directory
@@ -293,19 +300,90 @@ class TestHarness:
         artifacts_dir = Path(storage_path) / "artifacts"
         artifacts_dir.mkdir(parents=True, exist_ok=True)
 
-        # Save conversation log
+        # Save comprehensive conversation log
         log_file = artifacts_dir / f"run_{run_id:02d}_conversation.json"
         try:
+            # Build comprehensive log data
+            conversation_turns = []
+            for idx, log_entry in enumerate(conversation_log, 1):
+                # Get expected outcomes for this turn (if any)
+                expected_actions = []
+                expected_outcomes = []
+                if idx <= len(scenario.conversation):
+                    turn_def = scenario.conversation[idx - 1]
+                    expected_actions = turn_def.expected_actions
+                    expected_outcomes = turn_def.expected_outcomes
+
+                conversation_turns.append({
+                    "turn_id": idx,
+                    "user_message": log_entry.get("user_message", ""),
+                    "agent_response": log_entry.get("bot_response", ""),
+                    "tool_calls": log_entry.get("tool_calls", []),
+                    "expected_actions": expected_actions,
+                    "expected_outcomes": expected_outcomes,
+                    "execution_time_seconds": log_entry.get("execution_time_seconds", 0.0),
+                    "timestamp": log_entry.get("timestamp", "")
+                })
+
+            # Capture final data state
+            final_data_state = self._capture_data_state(storage_path)
+
+            log_data = {
+                "scenario_id": scenario.scenario_id,
+                "scenario_name": scenario.name,
+                "scenario_description": scenario.description,
+                "scenario_category": scenario.category,
+                "run_id": run_id,
+                "timestamp": datetime.now().isoformat(),
+                "model_config": scenario.model_config,
+                "evaluation_criteria": scenario.evaluation_criteria,
+                "conversation_turns": conversation_turns,
+                "final_data_state": final_data_state,
+                "execution_summary": {
+                    "total_turns": len(conversation_log),
+                    "total_tool_calls": sum(len(turn.get("tool_calls", [])) for turn in conversation_log),
+                    "total_execution_time": sum(turn.get("execution_time_seconds", 0.0) for turn in conversation_log)
+                }
+            }
+
             with open(log_file, 'w', encoding='utf-8') as f:
-                json.dump({
-                    "scenario_id": scenario.scenario_id,
-                    "scenario_name": scenario.name,
-                    "run_id": run_id,
-                    "conversation_log": conversation_log
-                }, f, ensure_ascii=False, indent=2)
-            logger.debug(f"Saved conversation log to: {log_file}")
+                json.dump(log_data, f, ensure_ascii=False, indent=2)
+            logger.debug(f"Saved comprehensive conversation log to: {log_file}")
         except Exception as e:
             logger.warning(f"Failed to save artifacts: {e}")
+
+    def _capture_data_state(self, storage_path: str) -> Dict[str, Any]:
+        """
+        Capture the final state of all data files for this test.
+
+        Args:
+            storage_path: Path to storage directory
+
+        Returns:
+            Dictionary with contents of all data files
+        """
+        data_state = {}
+
+        data_files = [
+            "family_profile.json",
+            "meal_plans.json",
+            "conversation_history.json",
+            "cooking_feedback.json"
+        ]
+
+        for filename in data_files:
+            file_path = Path(storage_path) / filename
+            if file_path.exists():
+                try:
+                    with open(file_path, 'r', encoding='utf-8') as f:
+                        data_state[filename] = json.load(f)
+                except Exception as e:
+                    logger.warning(f"Failed to read {filename}: {e}")
+                    data_state[filename] = None
+            else:
+                data_state[filename] = None
+
+        return data_state
 
     def cleanup(self, storage_path: str):
         """

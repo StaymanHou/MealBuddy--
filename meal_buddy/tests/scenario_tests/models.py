@@ -47,6 +47,7 @@ class TestScenario:
     evaluator_type: EvaluatorType
     model_config: Dict[str, Any] = field(default_factory=dict)
     metadata: Dict[str, Any] = field(default_factory=dict)
+    evaluation_criteria: Optional[List[str]] = None  # Custom criteria for LLM judge
 
     def __post_init__(self):
         """Validate scenario after initialization."""
