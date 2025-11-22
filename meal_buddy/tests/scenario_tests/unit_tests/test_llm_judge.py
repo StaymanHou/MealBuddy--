@@ -19,9 +19,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src'))
 
 # Dynamic imports to avoid module path issues
 _current_dir = os.path.dirname(os.path.abspath(__file__))
+_parent_dir = os.path.dirname(_current_dir)  # Go up to scenario_tests/
 
 # Import models
-_models_path = os.path.join(_current_dir, 'models.py')
+_models_path = os.path.join(_parent_dir, 'models.py')
 _spec = importlib.util.spec_from_file_location("scenario_models", _models_path)
 _models_module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_models_module)
@@ -33,7 +34,7 @@ ToolCall = _models_module.ToolCall
 EvaluatorType = _models_module.EvaluatorType
 
 # Import LLMJudge
-_llm_judge_path = os.path.join(_current_dir, 'evaluators', 'llm_judge.py')
+_llm_judge_path = os.path.join(_parent_dir, 'evaluators', 'llm_judge.py')
 _spec = importlib.util.spec_from_file_location("llm_judge_module", _llm_judge_path)
 _llm_judge_module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_llm_judge_module)

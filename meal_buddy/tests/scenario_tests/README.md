@@ -184,7 +184,7 @@ passed = result.meets_threshold(
 
 ---
 
-## Current Status (Day 3 Complete)
+## Current Status (Day 4 Complete)
 
 ### ✅ Implemented
 
@@ -222,14 +222,39 @@ passed = result.meets_threshold(
   - Statistical analysis of judge consistency
 
 - **Unit Tests**
-  - `test_integration_models.py` - 12 tests passing
-  - `test_llm_judge.py` - 7 tests passing
+  - `unit_tests/test_integration_models.py` - 12 tests passing
+  - `unit_tests/test_llm_judge.py` - 7 tests passing
   - Judge consistency validated (std dev < 1.0)
+
+**Day 4: Automated Evaluators**
+- **AllergenChecker** (`evaluators/allergen_checker.py` - 450 lines)
+  - Safety-critical dietary restriction validation
+  - 11 allergens in database (Chinese + English)
+  - Detects primary terms, alternative terms, hidden sources
+  - Chinese character regex handling
+  - 100% precision (zero false positives)
+
+- **ToolCallValidator** (`evaluators/tool_validator.py` - 300 lines)
+  - Validates expected tools called
+  - Checks tool dependency order
+  - Validates tool arguments against schemas
+  - Strict and lenient modes
+
+- **DataStructureValidator** (`evaluators/data_validator.py` - 350 lines)
+  - Validates JSON schema compliance
+  - Checks required fields and data types
+  - Supports family_profile, meal_plan, conversation_history, cooking_feedback
+  - Recursive structure validation
+
+- **Unit Tests**
+  - `unit_tests/test_automated_evaluators.py` - 14 tests passing
+  - AllergenChecker: 5 tests (clean response, violations, hidden allergens, multiple allergens)
+  - ToolCallValidator: 4 tests (expected tools, missing tools, dependencies, arguments)
+  - DataStructureValidator: 5 tests (valid/invalid structures, missing fields, invalid JSON)
 
 ### 🚧 In Progress (Week 1)
 
-- **Day 4**: Automated evaluators (allergen checker, tool validator, schema validator) - **NEXT**
-- **Day 5**: Manual review framework
+- **Day 5**: Manual review framework - **NEXT**
 
 ### 📋 Planned (Week 2-3)
 
@@ -247,14 +272,18 @@ passed = result.meets_threshold(
 
 ```bash
 # Verify core components work
-docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/demo_day2.py
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/demos/demo_day2.py
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/demos/demo_day3.py
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/demos/demo_day4.py
 ```
 
 ### Run Unit Tests
 
 ```bash
 # Test data models
-docker-compose exec crewai-app python -m meal_buddy.tests.scenario_tests.test_integration_models
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/unit_tests/test_integration_models.py
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/unit_tests/test_llm_judge.py
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/unit_tests/test_automated_evaluators.py
 ```
 
 ### Run Full Test Suite (Future)
@@ -497,5 +526,5 @@ Part of the MealBuddy project. For personal/educational use.
 ---
 
 **Last Updated**: 2025-11-22
-**Current Status**: Day 3 Complete ✅
-**Next Milestone**: Day 4 - Automated Evaluators (AllergenChecker, ToolValidator, DataValidator)
+**Current Status**: Day 4 Complete ✅
+**Next Milestone**: Day 5 - Manual Review Framework

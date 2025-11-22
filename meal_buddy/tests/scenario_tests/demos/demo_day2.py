@@ -28,7 +28,8 @@ def load_module_from_file(module_name, file_path):
 
 # Load models
 current_dir = os.path.dirname(os.path.abspath(__file__))
-models = load_module_from_file("integration_models", os.path.join(current_dir, "models.py"))
+parent_dir = os.path.dirname(current_dir)  # Go up to scenario_tests/
+models = load_module_from_file("integration_models", os.path.join(parent_dir, "models.py"))
 
 print("=" * 70)
 print("Day 2: Test Harness Foundation - Demonstration")

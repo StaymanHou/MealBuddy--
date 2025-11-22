@@ -269,6 +269,23 @@ Before deploying to real users or implementing safety features, we need a scient
   - Human review helper tool (`review_logs.py`)
   - Full demonstration working
 
+- ✅ **Day 4 (2025-11-22)**: Automated evaluators complete
+  - Created `AllergenChecker` evaluator (~450 lines)
+    - 11 allergens in database (Chinese + English)
+    - Primary terms, alternative terms, hidden sources
+    - Chinese character regex handling
+    - 100% precision (safety-critical)
+  - Created `ToolCallValidator` evaluator (~300 lines)
+    - Validates expected tools called
+    - Checks tool dependency order
+    - Validates tool arguments
+  - Created `DataStructureValidator` evaluator (~350 lines)
+    - Validates JSON schema compliance
+    - Checks required fields and data types
+    - Supports family_profile, meal_plan, conversation_history, cooking_feedback
+  - 14 unit tests, all passing
+  - Full demonstration working
+
 **Documentation**:
 - `product/milestone-2-testing-framework.md` - Complete milestone overview
 - `product/milestone-2-impl-plan.md` - Day-by-day implementation plan
@@ -302,18 +319,20 @@ Before deploying to real users or implementing safety features, we need a scient
 1. ✅ Implement LocalFileSystemService for testing (Day 1) - **COMPLETE**
 2. ✅ Build test harness with statistical aggregation (Day 2) - **COMPLETE**
 3. ✅ Create LLM-as-judge evaluation system (Day 3) - **COMPLETE**
-4. 📋 Build automated evaluators (allergen checker, tool validator) (Day 4) - **NEXT**
-5. 📋 Create manual scoring framework (Day 5)
+4. ✅ Build automated evaluators (allergen checker, tool validator, data validator) (Day 4) - **COMPLETE**
+5. 📋 Create manual scoring framework (Day 5) - **NEXT**
 
 **Completed This Session (2025-11-22)**:
 - ✅ Day 1: LocalFileSystemService with 24 unit tests
 - ✅ Day 2: Complete scenario testing framework (models, runner, harness)
 - ✅ Day 3: LLM-as-judge evaluator with 7 unit tests
+- ✅ Day 4: Automated evaluators (AllergenChecker, ToolCallValidator, DataStructureValidator) with 14 unit tests
 - ✅ Renamed `integration` → `scenario_tests` for clarity
 - ✅ Created comprehensive README.md for framework usage
 - ✅ Added custom evaluation criteria support per scenario
 - ✅ Comprehensive conversation and judge evaluation logging
 - ✅ Human review helper tool for analyzing test results
+- ✅ Comprehensive allergen database (11 allergens, Chinese + English)
 
 **Success Criteria**:
 - ✅ 50+ scenarios covering core functionality
@@ -356,6 +375,9 @@ See `product/milestone-2-impl-plan.md` for detailed day-by-day breakdown.
 - `meal_buddy/tests/scenario_tests/test_harness.py` (390 lines)
 - `meal_buddy/tests/scenario_tests/evaluators/base.py` (35 lines)
 - `meal_buddy/tests/scenario_tests/evaluators/llm_judge.py` (428 lines)
+- `meal_buddy/tests/scenario_tests/evaluators/allergen_checker.py` (450 lines)
+- `meal_buddy/tests/scenario_tests/evaluators/tool_validator.py` (300 lines)
+- `meal_buddy/tests/scenario_tests/evaluators/data_validator.py` (350 lines)
 - `meal_buddy/tests/scenario_tests/review_logs.py` (380 lines)
 
 **Test Files**:
@@ -368,12 +390,14 @@ See `product/milestone-2-impl-plan.md` for detailed day-by-day breakdown.
 
 **Scenario Tests (Milestone 2)**:
 - `meal_buddy/tests/test_local_filesystem_service.py` (24 tests)
-- `meal_buddy/tests/scenario_tests/test_integration_models.py` (12 tests)
-- `meal_buddy/tests/scenario_tests/test_llm_judge.py` (7 tests)
-- `meal_buddy/tests/scenario_tests/demo_day2.py` (demonstration)
-- `meal_buddy/tests/scenario_tests/demo_day3.py` (demonstration)
+- `meal_buddy/tests/scenario_tests/unit_tests/test_integration_models.py` (12 tests)
+- `meal_buddy/tests/scenario_tests/unit_tests/test_llm_judge.py` (7 tests)
+- `meal_buddy/tests/scenario_tests/unit_tests/test_automated_evaluators.py` (14 tests)
+- `meal_buddy/tests/scenario_tests/demos/demo_day2.py` (demonstration)
+- `meal_buddy/tests/scenario_tests/demos/demo_day3.py` (demonstration)
+- `meal_buddy/tests/scenario_tests/demos/demo_day4.py` (demonstration)
 
 ---
 
 **Last Updated**: 2025-11-22
-**Project Status**: ✅ Milestone 1 (MVP) Complete | 🚧 Milestone 2 (Testing Framework) Week 1 - Days 1-3 Complete
+**Project Status**: ✅ Milestone 1 (MVP) Complete | 🚧 Milestone 2 (Testing Framework) Week 1 - Days 1-4 Complete
