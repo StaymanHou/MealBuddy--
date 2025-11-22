@@ -8,6 +8,7 @@ including profile management, meal planning, conversation history, and feedback.
 from datetime import datetime
 from typing import Optional, Dict, Any, List
 from .google_drive_service import GoogleDriveService
+from .local_filesystem_service import LocalFileSystemService
 import logging
 import os
 
@@ -25,16 +26,36 @@ class ChatDataManager:
     environment variable (defaults to 'mealbuddy_data').
     """
 
-    def __init__(self, chat_id: str, credentials_path: Optional[str] = None):
+    def __init__(
+        self,
+        chat_id: str,
+        credentials_path: Optional[str] = None,
+        storage_service=None
+    ):
         """
         Initialize the ChatDataManager for a specific chat.
 
         Args:
             chat_id: Telegram chat ID (identifies one family)
             credentials_path: Optional path to Google Drive credentials
+            storage_service: Optional storage service instance (GoogleDriveService or LocalFileSystemService)
         """
         self.chat_id = chat_id
-        self.drive = GoogleDriveService(credentials_path)
+
+        # Determine storage service to use
+        if storage_service is not None:
+            # Use provided storage service
+            self.drive = storage_service
+            logger.debug("Using injected storage service")
+        elif os.getenv("TEST_MODE", "false").lower() == "true":
+            # Use local filesystem for testing
+            base_path = os.getenv("TEST_DATA_PATH", f"test_data/chat_{chat_id}")
+            self.drive = LocalFileSystemService(base_path)
+            logger.debug(f"TEST_MODE enabled: using LocalFileSystemService with base_path: {base_path}")
+        else:
+            # Use Google Drive (production)
+            self.drive = GoogleDriveService(credentials_path)
+            logger.debug("Using GoogleDriveService")
 
         # Get base folder from environment variable, default to 'mealbuddy_data'
         base_folder = os.getenv("GOOGLE_DRIVE_FOLDER_NAME", "mealbuddy_data")

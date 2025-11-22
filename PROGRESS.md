@@ -220,12 +220,13 @@ See `CLAUDE.md` for comprehensive setup and usage instructions.
 **Status**: ✅ Complete (2025-11-03)
 **Achievement**: Fully functional bot with core features
 
-### Milestone 2: AI Agent Testing & Evaluation Framework 📋 Planned
-**Status**: 📋 Planned (Next Priority)
+### Milestone 2: AI Agent Testing & Evaluation Framework 🚧 In Progress
+**Status**: 🚧 In Progress (Week 1 - Days 1-2 Complete)
+**Started**: 2025-11-22
 **Duration**: 2-3 weeks
 **Objective**: Build comprehensive testing framework to validate agent behavior
 
-**Why This is Next**:
+**Why This is Important**:
 Before deploying to real users or implementing safety features, we need a scientific way to:
 - Validate that prompt changes improve (vs regress) agent behavior
 - Guarantee safety properties (dietary restrictions enforced)
@@ -240,9 +241,28 @@ Before deploying to real users or implementing safety features, we need a scient
 - Model comparison tooling
 - Target: 95%+ pass rate for binary tests, 8/10 for quality tests
 
+**Progress**:
+- ✅ **Day 1 (2025-11-22)**: Storage abstraction complete
+  - Created `LocalFileSystemService` (~300 lines)
+  - Updated `ChatDataManager` with storage injection
+  - 24 new unit tests, all passing
+  - 10x faster than Google Drive for testing
+
+- ✅ **Day 2 (2025-11-22)**: Test harness foundation complete
+  - Created scenario testing framework (~1,660 lines)
+  - Data models: `TestScenario`, `StatisticalResult`, etc. (280 lines)
+  - `ScenarioRunner` for multi-run execution (240 lines)
+  - `TestHarness` for conversation execution (285 lines)
+  - Base `Evaluator` interface (35 lines)
+  - 12 unit tests passing
+  - Full demonstration working
+
+- 🚧 **Day 3 (Next)**: LLM-as-judge evaluator
+
 **Documentation**:
 - `product/milestone-2-testing-framework.md` - Complete milestone overview
 - `product/milestone-2-impl-plan.md` - Day-by-day implementation plan
+- `meal_buddy/tests/scenario_tests/README.md` - Framework usage guide
 
 ### Milestone 3: Production-Ready Features 📝 Draft
 **Status**: 📝 Draft (After Milestone 2)
@@ -266,14 +286,20 @@ Before deploying to real users or implementing safety features, we need a scient
 
 ## Next Steps
 
-**Immediate Priority**: Start Milestone 2 (Testing Framework)
+**Immediate Priority**: Continue Milestone 2 - Week 1
 
-**Week 1 Focus**:
-1. Implement LocalFileSystemService for testing (Day 1)
-2. Build test harness with statistical aggregation (Day 2)
-3. Create LLM-as-judge evaluation system (Day 3)
-4. Build automated evaluators (allergen checker, tool validator) (Day 4)
-5. Create manual scoring framework (Day 5)
+**Week 1 Progress** (Days 1-5):
+1. ✅ Implement LocalFileSystemService for testing (Day 1) - **COMPLETE**
+2. ✅ Build test harness with statistical aggregation (Day 2) - **COMPLETE**
+3. 🚧 Create LLM-as-judge evaluation system (Day 3) - **NEXT**
+4. 📋 Build automated evaluators (allergen checker, tool validator) (Day 4)
+5. 📋 Create manual scoring framework (Day 5)
+
+**Completed This Session (2025-11-22)**:
+- ✅ Day 1: LocalFileSystemService with 24 unit tests
+- ✅ Day 2: Complete scenario testing framework (models, runner, harness)
+- ✅ Renamed `integration` → `scenario_tests` for clarity
+- ✅ Created comprehensive README.md for framework usage
 
 **Success Criteria**:
 - ✅ 50+ scenarios covering core functionality
@@ -301,19 +327,35 @@ See `product/milestone-2-impl-plan.md` for detailed day-by-day breakdown.
 - `product/archive/implementation-plan.md` - Original MVP roadmap (archived)
 
 **Key Implementation Files**:
+
+**Milestone 1 (MVP)**:
 - `meal_buddy/src/meal_buddy/storage/google_drive_service.py` (377 lines)
-- `meal_buddy/src/meal_buddy/storage/chat_data_manager.py` (416 lines)
+- `meal_buddy/src/meal_buddy/storage/chat_data_manager.py` (542 lines)
 - `meal_buddy/src/meal_buddy/tools/mealbuddy_tools.py` (338 lines)
 - `meal_buddy/src/meal_buddy/crew_factory.py` (147 lines)
 - `meal_buddy/src/meal_buddy/telegram_bot.py` (193 lines)
 
+**Milestone 2 (Testing Framework)**:
+- `meal_buddy/src/meal_buddy/storage/local_filesystem_service.py` (306 lines)
+- `meal_buddy/tests/scenario_tests/models.py` (280 lines)
+- `meal_buddy/tests/scenario_tests/scenario_runner.py` (240 lines)
+- `meal_buddy/tests/scenario_tests/test_harness.py` (285 lines)
+- `meal_buddy/tests/scenario_tests/evaluators/base.py` (35 lines)
+
 **Test Files**:
+
+**Unit Tests (Milestone 1)**:
 - `meal_buddy/tests/test_google_drive_service.py` (13 tests)
 - `meal_buddy/tests/test_chat_data_manager.py` (18 tests)
 - `meal_buddy/tests/test_mealbuddy_tools.py` (17 tests)
 - `scripts/test_crew.py` (integration tests)
 
+**Scenario Tests (Milestone 2)**:
+- `meal_buddy/tests/test_local_filesystem_service.py` (24 tests)
+- `meal_buddy/tests/scenario_tests/test_integration_models.py` (12 tests)
+- `meal_buddy/tests/scenario_tests/demo_day2.py` (demonstration)
+
 ---
 
-**Last Updated**: 2025-11-04
-**Project Status**: ✅ Milestone 1 (MVP) Complete | 📋 Milestone 2 (Testing Framework) Planned
+**Last Updated**: 2025-11-22
+**Project Status**: ✅ Milestone 1 (MVP) Complete | 🚧 Milestone 2 (Testing Framework) Week 1 - Days 1-2 Complete

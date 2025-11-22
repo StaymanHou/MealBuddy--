@@ -17,9 +17,11 @@ class TestChatDataManager(unittest.TestCase):
 
     def setUp(self):
         """Set up test fixtures."""
-        with patch('meal_buddy.storage.chat_data_manager.GoogleDriveService'):
-            self.manager = ChatDataManager('test_chat_123')
-            self.manager.drive = Mock()
+        # Mock the environment variable to use default value
+        with patch.dict(os.environ, {'GOOGLE_DRIVE_FOLDER_NAME': 'mealbuddy_data'}, clear=False):
+            with patch('meal_buddy.storage.chat_data_manager.GoogleDriveService'):
+                self.manager = ChatDataManager('test_chat_123')
+                self.manager.drive = Mock()
 
     def test_initialization(self):
         """Test manager initialization."""
