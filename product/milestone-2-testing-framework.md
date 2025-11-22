@@ -14,11 +14,13 @@ Build a comprehensive, statistically sound testing framework for evaluating Crew
 
 **Core Problem**: LLM non-determinism makes it difficult to:
 - Validate that prompt changes improve (vs regress) agent behavior
-- Compare different models (DeepSeek-chat vs DeepSeek-reasoner)
+- Compare different configurations (models, temperatures, prompts, etc.)
 - Guarantee safety properties (e.g., dietary restrictions enforced)
 - Measure quality improvements over time
 
-**Solution**: Statistical testing framework with automated and human evaluation, running each scenario 5x to measure reliability.
+**Solution**: Statistical testing framework with automated evaluation and side-by-side comparative human evaluation, running each scenario 5x to measure reliability.
+
+**Design Update (2025-11-22)**: Original Day 5 (Manual Review) and Day 10 (Model Comparison) have been unified into a single Configuration Comparison & Manual Review Framework. Human evaluation is more effective when comparing configurations side-by-side rather than rating in isolation. See `product/configuration-comparison-design.md` for detailed design.
 
 ---
 
@@ -45,8 +47,9 @@ Build a comprehensive, statistically sound testing framework for evaluating Crew
 **Usability:**
 - ✅ New scenario can be added in <30 minutes
 - ✅ Test results are clear and actionable
-- ✅ Easy to compare different prompts/models side-by-side
-- ✅ Manual review process is efficient (<2 hours for full review)
+- ✅ Easy to compare different configurations (models/prompts/temps) side-by-side
+- ✅ Comparative human evaluation is efficient (<2 min per scenario)
+- ✅ Complete configuration comparison workflow takes <30 min (excluding agent execution)
 
 **Reproducibility:**
 - ✅ Same scenario → consistent results (within statistical variance)
@@ -93,18 +96,22 @@ Testing Framework
 │   ├── LLMJudge (structured evaluation with reasoning)
 │   ├── AllergenChecker (automated safety validation)
 │   ├── ToolCallValidator (expected tool usage verification)
-│   └── ManualReview (human scoring framework)
+│   └── ComparativeEvaluator (side-by-side human evaluation)
+├── Configuration Comparison (Unified Day 5 + Day 10)
+│   ├── ConfigurationRegistry (manage agent configs)
+│   ├── ComparativeRunner (run scenarios across configs)
+│   ├── ComparativeEvaluator (side-by-side human eval CLI)
+│   ├── ComparisonAnalyzer (statistical analysis + recommendations)
+│   └── Support for ANY config comparison (models, temps, prompts, etc.)
 ├── Scenarios (50+ scenarios)
 │   ├── Context & Memory (15 scenarios - Priority 1)
 │   ├── Meal Planning Quality (15 scenarios - Priority 2)
 │   ├── Multi-User Handling (10 scenarios - Priority 3)
 │   └── Dietary Restrictions (10 scenarios - Priority 4)
-├── Reporting
-│   ├── HTML/Markdown report generator
-│   ├── Model comparison visualizations
-│   └── Trend tracking over time
-└── Model Comparison
-    └── DeepSeek-chat vs DeepSeek-reasoner framework
+└── Reporting
+    ├── HTML/Markdown report generator
+    ├── Configuration comparison visualizations
+    └── Trend tracking over time
 ```
 
 ---
@@ -245,10 +252,13 @@ for scenario in test_scenarios:
 - Examples: meal plan quality, response naturalness
 - Target: 8/10 average score
 
-**Type 3: Manual Review**
-- Human evaluation for edge cases
-- Scoring rubrics provided
-- Periodic validation of automated evaluations
+**Type 3: Comparative Human Evaluation**
+- Side-by-side comparison of two configurations
+- Three modes: Binary (A/B/Tie), Rating (score each), Detailed (dimensional)
+- Used for configuration comparisons (models, temps, prompts, etc.)
+- More reliable than absolute rating in isolation
+- Statistical significance testing on win rates
+- Examples: Which model handles context better? Which temperature is more consistent?
 
 ---
 
@@ -298,22 +308,71 @@ docker-compose exec crewai-app python meal_buddy/tests/integration/run_all_scena
 # Overall: 48/50 scenarios meet thresholds ✅
 ```
 
-### Compare Models
+### Compare Configurations (Models, Temps, Prompts, etc.)
 
 ```bash
-python compare_models.py --models deepseek-chat deepseek-reasoner --scenarios context_memory
+# Step 1: Run scenarios with multiple configurations
+python scripts/run_comparison.py \
+  --configs prod-baseline reasoner \
+  --scenarios scenarios/context_memory.py \
+  --runs 5
 
 # Output:
-# Model Comparison: deepseek-chat vs deepseek-reasoner
+# Running comparison: comparison_abc123
+# Scenarios: 15 | Configurations: 2 | Runs per scenario: 5
+# Total executions: 150
+# [====================] 100%
+# Comparison saved to: test_data/comparisons/comparison_abc123.json
+
+# Step 2: Human evaluation (side-by-side)
+python scripts/compare_configs.py \
+  --run comparison_abc123 \
+  --config-a prod-baseline \
+  --config-b reasoner \
+  --mode binary
+
+# Interactive CLI:
+# =============================================================
+# Scenario 1/15: Context Memory - Temporal Understanding
+# User: "明天午饭做什么？" (Current: Friday 10pm)
+# -------------------------------------------------------------
+# RESPONSE A (prod-baseline):
+# "明天是周六，午饭我建议做番茄炒蛋和白菜炖豆腐..."
+#
+# RESPONSE B (reasoner):
+# "明天是周六中午，考虑到您家的口味..."
+#
+# Automated Metrics:
+#   Config A: Pass 100%, Score 8.0/10, Time 8.3s
+#   Config B: Pass 100%, Score 8.5/10, Time 12.1s
+# -------------------------------------------------------------
+# Which is better? [A/B/T(ie)/S(kip)]: B
+# Confidence [H(igh)/M(edium)/L(ow)]: H
+# Reasoning (optional): Better context awareness
+#
+# [Saved] Progress: 1/15
+
+# Step 3: Generate comparison report
+python scripts/generate_comparison_report.py \
+  --run comparison_abc123 \
+  --output reports/baseline_vs_reasoner.html
+
+# Report Summary:
+# Configuration Comparison: prod-baseline vs reasoner
 # Category: Context & Memory (15 scenarios)
 #
-# deepseek-chat:
-#   Pass Rate: 93.3% | Avg Score: 8.2/10 | Avg Time: 8.3s
+# Automated Metrics:
+#   prod-baseline: Pass 93.3% | Score 8.2/10 | Time 8.3s | Cost $0.05
+#   reasoner:      Pass 95.5% | Score 8.7/10 | Time 12.1s | Cost $0.10
 #
-# deepseek-reasoner:
-#   Pass Rate: 95.5% | Avg Score: 8.7/10 | Avg Time: 12.1s
+# Human Preferences:
+#   Reasoner wins: 60% | Baseline wins: 27% | Ties: 13%
+#   Statistical significance: p=0.03 (significant)
 #
-# Winner: deepseek-reasoner (+2.2% pass, +0.5 score, +45% latency)
+# Recommendation: reasoner
+# Reasoning: Reasoner shows statistically significant improvement
+# in both automated metrics and human preferences. The 45% latency
+# increase is acceptable for the quality gain.
 ```
 
 ### Run Specific Category
@@ -386,26 +445,33 @@ python reporting/generate_report.py --output test_report.html
 ## 📚 Deliverables
 
 ### Code Deliverables
-1. `meal_buddy/tests/integration/` - Complete test framework
+1. `meal_buddy/tests/scenario_tests/` - Complete test framework
 2. `meal_buddy/src/meal_buddy/storage/local_filesystem_service.py` - Local storage
 3. 50+ test scenarios across 4 categories
 4. LLM-as-judge evaluation system
 5. Automated evaluators (allergen, tool, data validators)
-6. Manual review framework
-7. Model comparison tooling
-8. HTML/Markdown report generator
+6. Configuration Comparison Framework (unified Day 5 + Day 10):
+   - ConfigurationRegistry (manage agent configs)
+   - ComparativeRunner (run scenarios across configs)
+   - ComparativeEvaluator (side-by-side human eval CLI)
+   - ComparisonAnalyzer (statistical analysis + recommendations)
+7. HTML/Markdown report generator with comparison support
 
 ### Documentation Deliverables
-1. `meal_buddy/tests/integration/README.md` - Comprehensive usage guide
-2. Scenario design guidelines
-3. Evaluation rubrics
+1. `meal_buddy/tests/scenario_tests/README.md` - Comprehensive usage guide
+2. `meal_buddy/tests/scenario_tests/docs/comparison_guide.md` - Configuration comparison guide
+3. Scenario design guidelines
 4. CI/CD integration guide
 5. This milestone document (product/milestone-2-testing-framework.md)
 6. Implementation plan (product/milestone-2-impl-plan.md)
+7. Design document (product/configuration-comparison-design.md)
 
 ### Data Deliverables
 1. Baseline test results (current prompts)
-2. DeepSeek-chat vs DeepSeek-reasoner comparison
+2. Initial configuration comparison results:
+   - DeepSeek-chat vs DeepSeek-reasoner
+   - Temperature variations (0.3 vs 0.7)
+   - Human preference data with statistical significance
 3. Initial quality benchmarks
 
 ---
@@ -443,6 +509,6 @@ See `product/milestone-2-impl-plan.md` for detailed day-by-day breakdown.
 
 ---
 
-**Document Version**: 1.0
-**Last Updated**: 2025-11-04
+**Document Version**: 1.1
+**Last Updated**: 2025-11-22 (Updated: Configuration Comparison Framework design)
 **Next Review**: After Milestone 2 completion

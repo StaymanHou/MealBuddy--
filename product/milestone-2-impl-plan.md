@@ -2,7 +2,26 @@
 
 **Milestone**: AI Agent Testing & Evaluation Framework
 **Duration**: 2-3 weeks (14-21 days)
-**Status**: 📋 Planned
+**Status**: 📋 In Progress (Days 1-4 Complete)
+
+**Last Updated**: 2025-11-22
+
+---
+
+## 📝 Design Update (2025-11-22)
+
+**Original Day 5 (Manual Review) + Day 10 (Model Comparison) → Unified Configuration Comparison Framework**
+
+After completing Day 4, we revised the design to combine Day 5 and Day 10 into a more powerful unified system:
+
+**Key Changes:**
+- **Day 5**: Now "Configuration Comparison & Manual Review Framework" (replaces standalone Manual Review)
+- **Day 10**: Now "First Scenario Comparisons & Validation" (uses framework from Day 5)
+- **Rationale**: Human evaluation is more effective with side-by-side comparison rather than rating in isolation
+- **Broader Scope**: Compare ANY configuration parameters (models, temperatures, prompts, tools, etc.), not just models
+- **Design Document**: See `product/configuration-comparison-design.md` for complete design
+
+This unified approach provides higher value through comparative evaluation while maintaining the same overall timeline.
 
 ---
 
@@ -221,50 +240,121 @@
 
 ---
 
-### Day 5: Manual Scoring Framework
+### Day 5: Configuration Comparison & Manual Review Framework
 
-**Objective**: Build efficient human review workflow for subjective quality checks
+**Objective**: Build unified framework for comparing agent configurations with side-by-side human evaluation
+
+**Rationale**: Combines original Day 5 (Manual Review) + Day 10 (Model Comparison) into a more powerful unified system. Human evaluation is more effective when comparing configurations side-by-side rather than rating in isolation. Framework supports comparing ANY configuration parameters (models, temperatures, prompts, etc.), not just models.
+
+**Key Design Principles**:
+- **Comparative evaluation**: Side-by-side presentation (Config A vs Config B)
+- **Comprehensive comparison**: Models, temperatures, system prompts, tool configs, or combinations
+- **Statistical rigor**: Automated metrics + human preferences + significance testing
+- **Multiple evaluation modes**: Binary (A/B/Tie), Rating (score each), Detailed (dimensional)
 
 **Tasks**:
-1. Design manual review CLI tool
-   ```bash
-   python evaluators/manual_review.py --results latest_run.json
 
-   # Shows:
-   # Scenario 1/10: Context Memory - Temporal Understanding
-   # User: "明天午饭做什么？" (Current: Friday 10pm)
-   # Bot: "明天是周六，午饭..."
-   #
-   # Rate this response (1-10): _
-   # Comments (optional): _
-   # [n]ext, [s]kip, [q]uit
-   ```
+1. **Configuration Abstraction** (~3 hours)
+   - Create `AgentConfiguration` data model
+     - Complete specification: model, temperature, max_tokens, top_p
+     - System prompt version reference
+     - Tool configurations
+     - Cost and latency metadata
+   - Create `ConfigurationRegistry` class
+     - Load configs from YAML file
+     - Register/retrieve configs
+     - Filter by tags (production, experimental, etc.)
+   - Define default configurations
+     - Production baseline (deepseek-chat, temp=0.7)
+     - Low temperature (temp=0.3)
+     - DeepSeek reasoner model
+     - Multiple prompt versions
 
-2. Implement `ManualReview` evaluator
-   - Load scenarios and results
-   - Present in user-friendly format
-   - Collect scores and comments
-   - Save to structured format
-   - Support resume (pick up where you left off)
+2. **Comparative Scenario Runner** (~4 hours)
+   - Create `ComparativeRunner` class
+     - Run same scenarios across multiple configurations
+     - 5 runs per config for statistical confidence
+     - Results properly keyed by config_id
+     - Save `ComparisonRun` to disk
+   - Extend `ComparisonRun` data model
+     - Track configurations, scenarios, results per config
+     - Execution timing per config
+     - Support retrieval for analysis
 
-3. Create scoring rubrics document
-   - What does 10/10 look like?
-   - What does 5/10 look like?
-   - Category-specific rubrics
+3. **Comparative Evaluator CLI** (~5 hours)
+   - Create `ComparativeEvaluator` class
+     - Interactive side-by-side presentation
+     - Show conversation once, then Response A vs Response B
+     - Display automated metrics for context
+   - Implement three evaluation modes:
+     - **Binary mode**: "Which is better? [A/B/Tie]" (fastest)
+     - **Rating mode**: Score each independently (1-10)
+     - **Detailed mode**: Rate across dimensions (accuracy, tone, completeness, helpfulness)
+   - Resume capability
+     - Save progress after each judgment
+     - Load existing judgments on restart
+     - Show progress indicator
+   - Create `ComparisonJudgment` data model
+     - Winner, confidence, reasoning
+     - Optional scores and dimensional ratings
 
-4. Result persistence
-   - Save manual scores alongside automated scores
-   - Merge into final StatisticalResult
+4. **Statistical Analysis & Reporting** (~4 hours)
+   - Create `ComparisonAnalyzer` class
+     - Aggregate automated metrics (pass rates, scores, latency, cost)
+     - Calculate win rates from human judgments
+     - Perform significance testing (binomial test)
+     - Generate recommendations with reasoning
+     - Category-specific analysis
+   - Create `ComparisonReport` data model
+     - Automated metrics comparison
+     - Human preference win rates
+     - Statistical significance
+     - Recommended configuration with reasoning
+   - Report generation
+     - Markdown summary
+     - HTML detailed report (integration with Day 11-12)
+
+5. **Documentation & Demo** (~2 hours)
+   - Create `demos/demo_comparison.py`
+     - End-to-end workflow demonstration
+     - Example: Compare two models on 10 scenarios
+   - Create `docs/comparison_guide.md`
+     - Configuration setup guide
+     - Usage examples (model comparison, temperature tuning, prompt A/B testing)
+     - Interpretation guide for reports
+   - Update README.md
 
 **Deliverables**:
-- `meal_buddy/tests/integration/evaluators/manual_review.py` (~300 lines)
-- `meal_buddy/tests/integration/docs/scoring_rubrics.md`
+- `meal_buddy/tests/scenario_tests/models.py` - Add new data models:
+  - `AgentConfiguration`
+  - `ComparisonRun`
+  - `ComparisonJudgment`
+  - `ComparisonReport`
+- `meal_buddy/tests/scenario_tests/configuration_registry.py` (~150 lines)
+- `meal_buddy/tests/scenario_tests/comparative_runner.py` (~400 lines)
+- `meal_buddy/tests/scenario_tests/evaluators/comparative_evaluator.py` (~500 lines)
+- `meal_buddy/tests/scenario_tests/analysis/comparison_analyzer.py` (~300 lines)
+- `meal_buddy/tests/scenario_tests/configs/agent_configs.yaml` (default configs)
+- `meal_buddy/tests/scenario_tests/scripts/run_comparison.py` (entry point script)
+- `meal_buddy/tests/scenario_tests/scripts/compare_configs.py` (human eval CLI)
+- `meal_buddy/tests/scenario_tests/demos/demo_comparison.py`
+- `meal_buddy/tests/scenario_tests/docs/comparison_guide.md`
 
 **Acceptance Criteria**:
-- ✅ Manual review tool is intuitive and fast (<2 min per scenario)
-- ✅ Scores are saved and can be aggregated
-- ✅ Can resume interrupted review sessions
-- ✅ Rubrics are clear and unambiguous
+- ✅ Can define and register agent configurations via YAML
+- ✅ Can run scenarios across multiple configurations
+- ✅ Results properly isolated by config_id
+- ✅ Side-by-side human evaluation works (all 3 modes)
+- ✅ Resume capability works
+- ✅ Statistical analysis correct (win rates, significance testing)
+- ✅ Reports generated with clear recommendations
+- ✅ CLI comparison is fast (<2 min per scenario)
+- ✅ Can run complete comparison workflow end-to-end in <30 min
+- ✅ Demo demonstrates full workflow
+
+**Estimated Effort**: 18 hours (~2-3 days)
+
+**Note**: This replaces the original separate Day 5 (Manual Review) and Day 10 (Model Comparison). The unified design provides higher value through comparative evaluation and broader applicability.
 
 ---
 
@@ -420,41 +510,72 @@
 
 ---
 
-### Day 10: Model Comparison Framework
+### Day 10: First Scenario Comparisons & Validation
 
-**Objective**: Build tooling to compare DeepSeek-chat vs DeepSeek-reasoner
+**Objective**: Use the Configuration Comparison Framework (from Day 5) to run initial comparisons
+
+**Note**: Original "Model Comparison Framework" has been integrated into Day 5's unified Configuration Comparison & Manual Review Framework. Day 10 now focuses on using that framework to generate initial comparison data.
 
 **Tasks**:
-1. Implement `compare_models.py`
-   ```python
-   def compare_models(
-       scenarios: List[TestScenario],
-       models: List[str],
-       output_format: str = "html"
-   ) -> ComparisonReport
-   ```
 
-2. Run key scenarios with both models
-   - Select 10-15 representative scenarios
-   - Run each 5x with deepseek-chat
-   - Run each 5x with deepseek-reasoner
-   - Compare: pass rate, avg score, latency, cost
+1. **Define Initial Configurations for Comparison**
+   - Production baseline: deepseek-chat, temp=0.7
+   - Low temperature: deepseek-chat, temp=0.3
+   - Reasoner model: deepseek-reasoner, temp=0.7
+   - Save to `configs/agent_configs.yaml`
 
-3. Generate comparison report
-   - Side-by-side metrics table
-   - Score distribution charts
-   - Specific scenario comparisons
-   - Recommendations
+2. **Run Comparative Tests on Key Scenarios**
+   - Select 10-15 representative scenarios from Days 6-9
+   - Focus on scenarios where configuration differences matter:
+     - Context memory tests (reasoner may do better)
+     - Safety-critical tests (low temp may be more consistent)
+     - Quality tests (higher temp may be more creative)
+   - Run comparison: 3 configs × 10 scenarios × 5 runs = 150 agent executions
+
+3. **Perform Human Evaluation**
+   - Use `ComparativeEvaluator` CLI from Day 5
+   - Binary mode for 10 scenarios (fastest)
+   - ~20 minutes total evaluation time
+   - Generate judgments for each config pair
+
+4. **Analyze Results & Generate Report**
+   - Use `ComparisonAnalyzer` to generate reports
+   - Key questions to answer:
+     - Which model performs best overall?
+     - Where does reasoner excel vs chat?
+     - Is temp=0.3 more consistent on safety tests?
+     - Are differences statistically significant?
+   - Document findings and recommendations
+
+5. **Validate Framework Usability**
+   - Time the complete workflow (target: <30 min excluding agent execution)
+   - Verify reports are clear and actionable
+   - Collect pain points for future improvements
+   - Update documentation based on real usage
 
 **Deliverables**:
-- `meal_buddy/tests/integration/compare_models.py` (~300 lines)
-- Initial comparison report (deepseek-chat vs deepseek-reasoner)
+- `configs/agent_configs.yaml` with 3 initial configurations
+- `reports/initial_comparison/` directory with:
+  - Comparison run data (JSON)
+  - Human judgments (JSON)
+  - Generated reports (Markdown + HTML)
+  - Analysis summary document
+- Updated `docs/comparison_guide.md` with lessons learned
 
 **Acceptance Criteria**:
-- ✅ Can run same scenarios with different models
-- ✅ Comparison report clearly shows winner
-- ✅ Statistical significance is indicated
-- ✅ Latency and cost are tracked
+- ✅ Ran 10 scenarios with 3 configurations (150 agent executions)
+- ✅ Human evaluation completed in <30 minutes
+- ✅ Statistical analysis shows clear winner (or "no significant difference")
+- ✅ Reports generated are clear and actionable
+- ✅ Framework usability validated
+- ✅ Initial data-driven recommendation documented
+
+**Estimated Effort**: 4-6 hours
+- Config setup: 30 min
+- Run comparisons: 2 hours (agent execution time)
+- Human evaluation: 30 min
+- Analysis & reporting: 1-2 hours
+- Documentation: 30 min
 
 ---
 
@@ -491,7 +612,8 @@
 **Deliverables**:
 - `meal_buddy/tests/integration/reporting/generate_report.py` (~400 lines)
 - `meal_buddy/tests/integration/reporting/templates/test_report.html` (~300 lines)
-- `meal_buddy/tests/integration/reporting/templates/model_comparison.html` (~200 lines)
+- `meal_buddy/tests/integration/reporting/templates/comparison_report.html` (~200 lines)
+  - Note: Integrates with Day 5's Configuration Comparison framework
 
 **Acceptance Criteria**:
 - ✅ HTML report is professional and easy to read

@@ -314,11 +314,21 @@ docker-compose up -d
 ### Running Tests
 
 ```bash
-# Run all unit tests
+# Run all unit tests (MVP)
 docker-compose exec crewai-app python meal_buddy/tests/run_tests.py
 
 # Run specific test file
 docker-compose exec crewai-app python -m pytest meal_buddy/tests/test_mealbuddy_tools.py -v
+
+# Run scenario tests (Milestone 2)
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/unit_tests/test_integration_models.py
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/unit_tests/test_llm_judge.py
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/unit_tests/test_automated_evaluators.py
+
+# Run scenario test demos
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/demos/demo_day2.py
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/demos/demo_day3.py
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/demos/demo_day4.py
 ```
 
 ## Configuration
@@ -372,9 +382,15 @@ Comprehensive product documentation is available in the `product/` directory:
 
 - **`requirements.md`** - Product requirements, use cases, and success metrics
 - **`architecture.md`** - Detailed system architecture, data models, and agent design
-- **`archive/implementation-plan.md`** - Original implementation roadmap (archived)
+- **`milestone-2-testing-framework.md`** - Testing framework milestone overview (In Progress)
+- **`milestone-2-impl-plan.md`** - Day-by-day implementation plan (In Progress)
+- **`configuration-comparison-design.md`** - Configuration Comparison Framework design (2025-11-22)
+- **`milestone-3-production-ready.md`** - Production features milestone (Draft)
+- **`archive/implementation-plan.md`** - Original MVP roadmap (Archived)
 
 For enhancement ideas and future features, see `POST_MVP_ENHANCEMENTS.md`.
+
+**Current Development Status**: Milestone 2 (Testing Framework) in progress - Days 1-4 complete. See `PROGRESS.md` for detailed implementation history.
 
 ## Troubleshooting
 

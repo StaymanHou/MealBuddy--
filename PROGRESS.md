@@ -221,24 +221,31 @@ See `CLAUDE.md` for comprehensive setup and usage instructions.
 **Achievement**: Fully functional bot with core features
 
 ### Milestone 2: AI Agent Testing & Evaluation Framework 🚧 In Progress
-**Status**: 🚧 In Progress (Week 1 - Days 1-2 Complete)
+**Status**: 🚧 In Progress (Week 1 - Days 1-4 Complete)
 **Started**: 2025-11-22
 **Duration**: 2-3 weeks
 **Objective**: Build comprehensive testing framework to validate agent behavior
+
+**Design Update (2025-11-22)**: Original Day 5 (Manual Review) and Day 10 (Model Comparison) have been unified into a **Configuration Comparison & Manual Review Framework**. This provides more effective human evaluation through side-by-side comparison of configurations (models, temperatures, prompts, etc.) rather than rating in isolation. See `product/configuration-comparison-design.md` for complete design.
 
 **Why This is Important**:
 Before deploying to real users or implementing safety features, we need a scientific way to:
 - Validate that prompt changes improve (vs regress) agent behavior
 - Guarantee safety properties (dietary restrictions enforced)
-- Compare models (DeepSeek-chat vs DeepSeek-reasoner)
+- Compare ANY agent configuration (models, temperatures, prompts, tools, etc.)
 - Measure quality improvements with statistical confidence
+- Make data-driven decisions about agent optimization
 
 **Key Deliverables**:
 - 50+ test scenarios across 4 categories (context/memory, meal planning, multi-user, dietary restrictions)
 - Statistical testing framework (5 runs per scenario with aggregation)
-- Hybrid evaluation: LLM-as-judge + automated checks + manual review
+- Hybrid evaluation: LLM-as-judge + automated checks + comparative human evaluation
+- Configuration Comparison Framework (unified Day 5 + Day 10):
+  - Compare ANY configurations side-by-side
+  - Interactive human evaluation CLI with 3 modes
+  - Statistical significance testing
+  - Automated recommendations
 - Local filesystem storage for fast, reproducible testing
-- Model comparison tooling
 - Target: 95%+ pass rate for binary tests, 8/10 for quality tests
 
 **Progress**:
@@ -289,6 +296,7 @@ Before deploying to real users or implementing safety features, we need a scient
 **Documentation**:
 - `product/milestone-2-testing-framework.md` - Complete milestone overview
 - `product/milestone-2-impl-plan.md` - Day-by-day implementation plan
+- `product/configuration-comparison-design.md` - ⭐ **NEW** Configuration Comparison Framework design
 - `meal_buddy/tests/scenario_tests/README.md` - Framework usage guide
 
 ### Milestone 3: Production-Ready Features 📝 Draft
@@ -320,13 +328,23 @@ Before deploying to real users or implementing safety features, we need a scient
 2. ✅ Build test harness with statistical aggregation (Day 2) - **COMPLETE**
 3. ✅ Create LLM-as-judge evaluation system (Day 3) - **COMPLETE**
 4. ✅ Build automated evaluators (allergen checker, tool validator, data validator) (Day 4) - **COMPLETE**
-5. 📋 Create manual scoring framework (Day 5) - **NEXT**
+5. 📋 Configuration Comparison & Manual Review Framework (Day 5 - Unified with Day 10) - **NEXT**
+   - Configuration abstraction (AgentConfiguration, ConfigurationRegistry)
+   - Comparative scenario runner (run scenarios across configs)
+   - Side-by-side human evaluation CLI (3 modes: Binary/Rating/Detailed)
+   - Statistical analysis & reporting (win rates, significance testing)
+   - See `product/configuration-comparison-design.md` for details
 
 **Completed This Session (2025-11-22)**:
 - ✅ Day 1: LocalFileSystemService with 24 unit tests
 - ✅ Day 2: Complete scenario testing framework (models, runner, harness)
 - ✅ Day 3: LLM-as-judge evaluator with 7 unit tests
 - ✅ Day 4: Automated evaluators (AllergenChecker, ToolCallValidator, DataStructureValidator) with 14 unit tests
+- ✅ **Design Session**: Unified Day 5 + Day 10 into Configuration Comparison Framework
+  - Created comprehensive design document (`product/configuration-comparison-design.md`)
+  - Updated implementation plan (`product/milestone-2-impl-plan.md`)
+  - Updated milestone overview (`product/milestone-2-testing-framework.md`)
+  - Synced PROGRESS.md and CLAUDE.md with design changes
 - ✅ Renamed `integration` → `scenario_tests` for clarity
 - ✅ Created comprehensive README.md for framework usage
 - ✅ Added custom evaluation criteria support per scenario
@@ -354,9 +372,10 @@ See `product/milestone-2-impl-plan.md` for detailed day-by-day breakdown.
 **Product Documentation**:
 - `product/requirements.md` - Product requirements and use cases
 - `product/architecture.md` - System architecture and data models
-- `product/milestone-2-testing-framework.md` - ⭐ **NEW** Testing framework milestone overview
-- `product/milestone-2-impl-plan.md` - ⭐ **NEW** Day-by-day implementation plan
-- `product/milestone-3-production-ready.md` - ⭐ **NEW** Production features milestone (draft)
+- `product/milestone-2-testing-framework.md` - Testing framework milestone overview
+- `product/milestone-2-impl-plan.md` - Day-by-day implementation plan
+- `product/configuration-comparison-design.md` - ⭐ **NEW** Configuration Comparison Framework design (2025-11-22)
+- `product/milestone-3-production-ready.md` - Production features milestone (draft)
 - `product/archive/implementation-plan.md` - Original MVP roadmap (archived)
 
 **Key Implementation Files**:
