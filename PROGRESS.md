@@ -214,14 +214,74 @@ See `CLAUDE.md` for comprehensive setup and usage instructions.
 
 ---
 
+## 🗺️ Project Roadmap
+
+### Milestone 1: MVP ✅ Complete
+**Status**: ✅ Complete (2025-11-03)
+**Achievement**: Fully functional bot with core features
+
+### Milestone 2: AI Agent Testing & Evaluation Framework 📋 Planned
+**Status**: 📋 Planned (Next Priority)
+**Duration**: 2-3 weeks
+**Objective**: Build comprehensive testing framework to validate agent behavior
+
+**Why This is Next**:
+Before deploying to real users or implementing safety features, we need a scientific way to:
+- Validate that prompt changes improve (vs regress) agent behavior
+- Guarantee safety properties (dietary restrictions enforced)
+- Compare models (DeepSeek-chat vs DeepSeek-reasoner)
+- Measure quality improvements with statistical confidence
+
+**Key Deliverables**:
+- 50+ test scenarios across 4 categories (context/memory, meal planning, multi-user, dietary restrictions)
+- Statistical testing framework (5 runs per scenario with aggregation)
+- Hybrid evaluation: LLM-as-judge + automated checks + manual review
+- Local filesystem storage for fast, reproducible testing
+- Model comparison tooling
+- Target: 95%+ pass rate for binary tests, 8/10 for quality tests
+
+**Documentation**:
+- `product/milestone-2-testing-framework.md` - Complete milestone overview
+- `product/milestone-2-impl-plan.md` - Day-by-day implementation plan
+
+### Milestone 3: Production-Ready Features 📝 Draft
+**Status**: 📝 Draft (After Milestone 2)
+**Duration**: 2-3 weeks (estimated)
+**Objective**: Make MealBuddy safe and reliable for beta users
+
+**Planned Features**:
+- **Track 1 (Safety)**: Dietary restriction enforcement with validation
+- **Track 2 (UX)**: Response acknowledgment, timezone handling
+- **Track 3 (Reliability)**: Data retention rules, error recovery
+
+**Documentation**:
+- `product/milestone-3-production-ready.md` - Draft feature specifications
+
+### Future: Beta Launch & Iteration
+- Recruit 5-10 beta families
+- Monitor usage and gather feedback
+- Iterate based on real-world usage patterns
+
+---
+
 ## Next Steps
 
-**Recommended Path Forward**:
+**Immediate Priority**: Start Milestone 2 (Testing Framework)
 
-1. **Quick Win** (2-3 hours): Implement response acknowledgment for long operations
-2. **Deploy to Production**: Bot is ready for real-world beta testing
-3. **Monitor & Gather Feedback**: Test with real family members
-4. **Iterate**: Address high-priority enhancements based on user feedback
+**Week 1 Focus**:
+1. Implement LocalFileSystemService for testing (Day 1)
+2. Build test harness with statistical aggregation (Day 2)
+3. Create LLM-as-judge evaluation system (Day 3)
+4. Build automated evaluators (allergen checker, tool validator) (Day 4)
+5. Create manual scoring framework (Day 5)
+
+**Success Criteria**:
+- ✅ 50+ scenarios covering core functionality
+- ✅ Each scenario runs 5x for statistical confidence
+- ✅ 95%+ pass rate for safety tests, 8/10 for quality tests
+- ✅ Full test suite runs in <10 minutes
+
+See `product/milestone-2-impl-plan.md` for detailed day-by-day breakdown.
 
 ---
 
@@ -229,10 +289,16 @@ See `CLAUDE.md` for comprehensive setup and usage instructions.
 
 **Project Documentation**:
 - `CLAUDE.md` - Main project documentation and setup guide
+- `PROGRESS.md` - This file - implementation history and roadmap
 - `POST_MVP_ENHANCEMENTS.md` - Future enhancements and improvement ideas
+
+**Product Documentation**:
 - `product/requirements.md` - Product requirements and use cases
 - `product/architecture.md` - System architecture and data models
-- `product/archive/implementation-plan.md` - Original implementation roadmap (archived)
+- `product/milestone-2-testing-framework.md` - ⭐ **NEW** Testing framework milestone overview
+- `product/milestone-2-impl-plan.md` - ⭐ **NEW** Day-by-day implementation plan
+- `product/milestone-3-production-ready.md` - ⭐ **NEW** Production features milestone (draft)
+- `product/archive/implementation-plan.md` - Original MVP roadmap (archived)
 
 **Key Implementation Files**:
 - `meal_buddy/src/meal_buddy/storage/google_drive_service.py` (377 lines)
@@ -249,5 +315,5 @@ See `CLAUDE.md` for comprehensive setup and usage instructions.
 
 ---
 
-**Last Updated**: 2025-11-03
-**Project Status**: ✅ MVP Complete and Operational
+**Last Updated**: 2025-11-04
+**Project Status**: ✅ Milestone 1 (MVP) Complete | 📋 Milestone 2 (Testing Framework) Planned
