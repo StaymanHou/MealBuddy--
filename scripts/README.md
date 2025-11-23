@@ -91,9 +91,59 @@ docker-compose exec crewai-app python scripts/test_crewai_hierarchical.py
 
 ---
 
+### `test_bot_startup.py`
+
+**Purpose**: Validate bot configuration without actually running it. Fast pre-flight checks with no LLM API calls.
+
+**Usage**:
+```bash
+docker-compose exec crewai-app python scripts/test_bot_startup.py
+```
+
+**What it tests**:
+- ✅ Environment variables (TELEGRAM_BOT_TOKEN, OPENAI_API_KEY)
+- ✅ Google Drive credentials (credentials/token.json)
+- ✅ Bot module imports (telegram_bot, crew_factory)
+- ✅ ChatDataManager initialization
+- ✅ Crew Factory creation
+
+**Expected output**: All 5 tests should pass with green checkmarks.
+
+**When to use**: Run before starting the bot to ensure configuration is correct. Fast validation with no API costs.
+
+---
+
+### `test_crew.py`
+
+**Purpose**: Comprehensive end-to-end testing of MealBuddy crew with real LLM interactions.
+
+**Usage**:
+```bash
+docker-compose exec crewai-app python scripts/test_crew.py
+```
+
+**What it tests**:
+- ✅ Test 1: Profile query ("我们家有什么饮食偏好？")
+- ✅ Test 2: Meal planning ("帮我规划一下这周的食谱")
+- ✅ Test 3: Cooking instructions ("番茄炒蛋怎么做？")
+- ✅ Test 4: Casual chat ("今天天气真好啊")
+
+**Expected output**: All 4 tests should complete with LLM responses.
+
+**When to use**: Manual testing of all major features. Note: This makes real LLM API calls and will incur costs.
+
+---
+
 ## Running All Tests
 
-To verify the entire environment is working:
+### Quick Validation (Fast, No API Costs)
+
+```bash
+# Validate bot configuration
+docker-compose exec crewai-app python scripts/test_bot_startup.py
+```
+
+### Component Tests (Verify Tech Stack)
 
 ```bash
 # Test 1: Google Drive
@@ -107,6 +157,15 @@ docker-compose exec crewai-app python scripts/test_crewai_hierarchical.py
 ```
 
 All tests should pass with green checkmarks (✅) for Stage 0 to be considered complete.
+
+### End-to-End Integration Test (With LLM API Calls)
+
+```bash
+# Comprehensive crew testing (4 scenarios)
+docker-compose exec crewai-app python scripts/test_crew.py
+```
+
+**Note**: This makes real LLM API calls and will incur costs (~$0.01-0.05 per full run).
 
 ---
 
