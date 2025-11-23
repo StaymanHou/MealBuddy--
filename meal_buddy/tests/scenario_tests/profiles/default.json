@@ -1,0 +1,10 @@
+{
+  "profile_id": "default",
+  "name": "Default (from environment)",
+  "description": "Uses settings from environment variables (OPENAI_MODEL_NAME, etc.)",
+  "model": null,
+  "temperature": null,
+  "max_tokens": null,
+  "api_base": null,
+  "_comment": "null values mean: use environment variable defaults"
+}

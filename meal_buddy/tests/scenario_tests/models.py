@@ -291,3 +291,175 @@ class TestSuiteResult:
             "total_execution_time": self.total_execution_time,
             "category_breakdown": category_stats
         }
+
+
+# ============================================================================
+# Configuration Comparison Models (Day 5)
+# ============================================================================
+
+
+@dataclass
+class AgentConfiguration:
+    """
+    Complete configuration for agent execution.
+
+    This defines ALL parameters that affect agent behavior,
+    enabling precise comparison of different setups.
+    """
+    config_id: str  # e.g., "deepseek-chat-0.7-v1"
+    name: str  # Human-readable name
+    description: str  # What this config represents
+
+    # LLM Configuration
+    model: str  # e.g., "deepseek-chat", "deepseek-reasoner", "gpt-4"
+    temperature: float  # 0.0 to 1.0
+    max_tokens: int = 4096
+    top_p: float = 1.0
+
+    # Agent Configuration
+    system_prompt_version: str = "v1"  # References prompt registry
+    agent_role_description: Optional[str] = None  # Override agent role
+
+    # Tool Configuration
+    tool_config: Dict[str, Any] = field(default_factory=dict)
+
+    # Metadata
+    cost_per_1k_tokens: Optional[float] = None  # For cost estimation
+    expected_latency_ms: Optional[int] = None  # Historical baseline
+    tags: List[str] = field(default_factory=list)  # e.g., ["experimental", "production"]
+
+    def to_model_config(self) -> Dict[str, Any]:
+        """Convert to model_config dict for TestScenario."""
+        return {
+            "model": self.model,
+            "temperature": self.temperature,
+            "max_tokens": self.max_tokens,
+            "top_p": self.top_p,
+        }
+
+
+@dataclass
+class ComparisonRun:
+    """
+    Results from running a set of scenarios across multiple configurations.
+    """
+    run_id: str  # Unique ID for this comparison
+    timestamp: str
+    configurations: Dict[str, AgentConfiguration]  # config_id -> config
+    scenario_ids: List[str]  # Scenarios included in comparison
+
+    # Results: config_id -> scenario_id -> StatisticalResult
+    results: Dict[str, Dict[str, StatisticalResult]] = field(default_factory=dict)
+
+    # Metadata
+    num_runs_per_scenario: int = 5
+    total_execution_time: float = 0.0
+
+    def get_config_result(self, config_id: str, scenario_id: str) -> StatisticalResult:
+        """Get result for specific config + scenario."""
+        return self.results[config_id][scenario_id]
+
+    def get_all_configs_for_scenario(self, scenario_id: str) -> Dict[str, StatisticalResult]:
+        """Get all config results for a scenario (for side-by-side comparison)."""
+        return {
+            config_id: self.results[config_id][scenario_id]
+            for config_id in self.configurations.keys()
+            if scenario_id in self.results[config_id]
+        }
+
+
+@dataclass
+class ComparisonJudgment:
+    """
+    Human judgment comparing two configurations on a scenario.
+    """
+    scenario_id: str
+    config_a_id: str
+    config_b_id: str
+
+    # Judgment
+    winner: str  # "A", "B", or "Tie"
+    confidence: str  # "high", "medium", "low"
+    reasoning: str
+
+    # Optional detailed ratings
+    score_a: Optional[float] = None  # 1-10
+    score_b: Optional[float] = None  # 1-10
+
+    # Metadata
+    judge_id: str = "human_001"
+    timestamp: str = field(default_factory=lambda: datetime.now().isoformat())
+
+    # Specific evaluation dimensions (optional)
+    dimensions: Dict[str, str] = field(default_factory=dict)  # e.g., {"accuracy": "A", "tone": "B"}
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Convert to dictionary for serialization."""
+        return {
+            "scenario_id": self.scenario_id,
+            "config_a_id": self.config_a_id,
+            "config_b_id": self.config_b_id,
+            "winner": self.winner,
+            "confidence": self.confidence,
+            "reasoning": self.reasoning,
+            "score_a": self.score_a,
+            "score_b": self.score_b,
+            "judge_id": self.judge_id,
+            "timestamp": self.timestamp,
+            "dimensions": self.dimensions
+        }
+
+
+@dataclass
+class ComparisonReport:
+    """
+    Aggregated comparison results across all scenarios.
+    """
+    comparison_run_id: str
+    config_a_id: str
+    config_b_id: str
+
+    # Automated Metrics
+    automated_metrics: Dict[str, Any] = field(default_factory=dict)  # {
+        #   "pass_rate_a": 0.95,
+        #   "pass_rate_b": 0.92,
+        #   "avg_score_a": 8.3,
+        #   "avg_score_b": 7.9,
+        #   "avg_latency_a": 5.2,
+        #   "avg_latency_b": 8.7,
+        # }
+
+    # Human Judgments
+    human_judgments: List[ComparisonJudgment] = field(default_factory=list)
+    win_rate_a: float = 0.0  # Percentage of scenarios where A won
+    win_rate_b: float = 0.0
+    tie_rate: float = 0.0
+
+    # Statistical Significance
+    statistically_significant: bool = False
+    p_value: Optional[float] = None
+
+    # Recommendations
+    recommended_config: str = "Neither"  # "A", "B", or "Neither"
+    recommendation_reasoning: str = ""
+
+    # Category Breakdown
+    category_analysis: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Convert to dictionary for reporting."""
+        return {
+            "comparison_run_id": self.comparison_run_id,
+            "config_a_id": self.config_a_id,
+            "config_b_id": self.config_b_id,
+            "automated_metrics": self.automated_metrics,
+            "human_judgments": [j.to_dict() for j in self.human_judgments],
+            "win_rate_a": self.win_rate_a,
+            "win_rate_b": self.win_rate_b,
+            "tie_rate": self.tie_rate,
+            "statistically_significant": self.statistically_significant,
+            "p_value": self.p_value,
+            "recommended_config": self.recommended_config,
+            "recommendation_reasoning": self.recommendation_reasoning,
+            "category_analysis": self.category_analysis
+        }

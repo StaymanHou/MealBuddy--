@@ -17,7 +17,14 @@ from .tools.mealbuddy_tools import (
 )
 
 
-def create_mealbuddy_crew(chat_id: str, user_id: str, username: str, user_message: str, message_timestamp: datetime = None) -> Crew:
+def create_mealbuddy_crew(
+    chat_id: str,
+    user_id: str,
+    username: str,
+    user_message: str,
+    message_timestamp: datetime = None,
+    llm_config: dict = None
+) -> Crew:
     """
     Create a MealBuddy Crew with Hierarchical Process.
 
@@ -30,26 +37,52 @@ def create_mealbuddy_crew(chat_id: str, user_id: str, username: str, user_messag
         username: Username of the person sending the message
         user_message: The text message from the user
         message_timestamp: Timezone-aware datetime of when the message was sent
+        llm_config: Optional custom LLM configuration dict with keys:
+                   - model: Model name (default: from env)
+                   - api_key: API key (default: from env)
+                   - api_base: API base URL (default: from env)
+                   - temperature: Temperature 0.0-1.0 (default: None, uses model default)
+                   - max_tokens: Max tokens (default: None)
 
     Returns:
         Configured Crew instance ready for execution
+
+    Note:
+        For testing with local storage instead of Google Drive, set environment variables:
+        - TEST_MODE=true
+        - TEST_DATA_PATH=/path/to/test/storage
     """
 
     # Use provided timestamp or current time
     if message_timestamp is None:
         message_timestamp = datetime.now()
 
-    # Configure LLM based on environment variables
-    api_key = os.getenv("OPENAI_API_KEY")
-    api_base = os.getenv("OPENAI_API_BASE", "https://api.deepseek.com")
-    model_name = os.getenv("OPENAI_MODEL_NAME", "deepseek-chat")
+    # Configure LLM based on environment variables or custom config
+    if llm_config:
+        api_key = llm_config.get("api_key", os.getenv("OPENAI_API_KEY"))
+        api_base = llm_config.get("api_base", os.getenv("OPENAI_API_BASE", "https://api.deepseek.com"))
+        model_name = llm_config.get("model", os.getenv("OPENAI_MODEL_NAME", "deepseek-chat"))
+        temperature = llm_config.get("temperature")
+        max_tokens = llm_config.get("max_tokens")
+    else:
+        api_key = os.getenv("OPENAI_API_KEY")
+        api_base = os.getenv("OPENAI_API_BASE", "https://api.deepseek.com")
+        model_name = os.getenv("OPENAI_MODEL_NAME", "deepseek-chat")
+        temperature = None
+        max_tokens = None
 
     # Create LLM instance
-    llm = LLM(
-        model=f"openai/{model_name}",
-        api_key=api_key,
-        base_url=api_base
-    )
+    llm_params = {
+        "model": f"openai/{model_name}",
+        "api_key": api_key,
+        "base_url": api_base
+    }
+    if temperature is not None:
+        llm_params["temperature"] = temperature
+    if max_tokens is not None:
+        llm_params["max_tokens"] = max_tokens
+
+    llm = LLM(**llm_params)
 
     # MealBuddy Agent (with all tools)
     # In Hierarchical mode, CrewAI provides an automatic manager

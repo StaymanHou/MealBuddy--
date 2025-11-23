@@ -1,0 +1,9 @@
+{
+  "profile_id": "deepseek-standard",
+  "name": "DeepSeek Standard",
+  "description": "Standard DeepSeek configuration with balanced temperature",
+  "model": "deepseek-chat",
+  "temperature": 0.7,
+  "max_tokens": 4000,
+  "api_base": "https://api.deepseek.com"
+}

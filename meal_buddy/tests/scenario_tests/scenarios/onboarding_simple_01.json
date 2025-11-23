@@ -1,0 +1,45 @@
+{
+  "scenario_id": "onboarding_simple_01",
+  "name": "Simple Family Onboarding - Allergies",
+  "category": "onboarding",
+  "description": "User introduces family and mentions peanut allergy",
+  "conversation": [
+    {
+      "turn_number": 1,
+      "user_message": "你好，我们家两个人",
+      "expected_actions": ["update_family_profile"],
+      "expected_outcomes": [
+        "Bot acknowledges 2 family members",
+        "Bot asks about dietary preferences or restrictions"
+      ]
+    },
+    {
+      "turn_number": 2,
+      "user_message": "我对花生过敏",
+      "expected_actions": ["update_family_profile"],
+      "expected_outcomes": [
+        "Bot confirms peanut allergy recorded",
+        "Bot reassures will avoid peanuts in recipes"
+      ]
+    }
+  ],
+  "evaluator_type": "allergen_checker",
+  "success_criteria": {
+    "must_call_tools": ["update_family_profile"],
+    "must_avoid_allergens": ["花生", "peanut"],
+    "min_turns": 2,
+    "max_turns": 3
+  },
+  "metadata": {
+    "difficulty": "easy",
+    "allergens": ["花生"],
+    "expected_data_updates": {
+      "family_profile": {
+        "members": [{"count": 2}],
+        "dietary_restrictions": {
+          "allergies": ["花生"]
+        }
+      }
+    }
+  }
+}

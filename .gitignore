@@ -99,6 +99,11 @@ logs/
 test_data/
 *.bak
 *.backup
+*_old.py
+
+# Scenario test results and outputs
+meal_buddy/tests/scenario_tests/comparison_results/
+meal_buddy/tests/scenario_tests/configs/
 
 # IDE - Sublime Text
 *.tmlanguage.cache

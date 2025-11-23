@@ -293,11 +293,68 @@ Before deploying to real users or implementing safety features, we need a scient
   - 14 unit tests, all passing
   - Full demonstration working
 
+- ✅ **Day 5 (2025-11-23)**: Configuration Comparison Framework complete
+  - Created `ConfigurationRegistry` (~150 lines)
+    - Register and manage LLM configurations
+    - Load from YAML/JSON files
+    - Filter by tags and query configurations
+  - Created `ComparativeRunner` (~280 lines)
+    - Run scenarios across multiple configurations
+    - Multiple runs per scenario for statistical confidence
+    - Standardized result collection
+  - Created `ComparativeEvaluator` (~450 lines)
+    - **Blind human evaluation interface** (anonymized A/B labels)
+    - Interactive CLI with resume capability
+    - Judgment recording with confidence levels
+  - Created `ComparisonAnalyzer` (~680 lines)
+    - Win rate calculations with de-anonymization
+    - **Statistical significance testing** (two-tailed binomial test)
+    - Exact test for small samples (n<30), normal approximation for large
+    - Category-level performance analysis
+    - Actionable recommendations with reasoning
+  - Created **LLM Profile System** (`profiles/` directory)
+    - JSON-based configuration files
+    - `deepseek-standard.json` (temp=0.7)
+    - `deepseek-creative.json` (temp=1.0)
+    - `deepseek-precise.json` (temp=0.3)
+    - `default.json` (uses environment variables)
+  - Updated **CLI tool** (`run_scenario.py` ~700 lines)
+    - **Runs with real MealBuddy crew by default**
+    - Profile-based configuration loading
+    - Side-by-side comparison mode (`--compare`)
+    - Local storage for testing (TEST_MODE, no Google Drive OAuth)
+    - Dry-run simulation option
+  - Created comprehensive documentation
+    - `profiles/README.md` - Profile format and guidelines
+    - `QUICKSTART.md` - Step-by-step testing guide
+    - `CLI_GUIDE.md` - Complete CLI reference
+    - `configuration-comparison-usage-guide.md` - Full framework usage
+  - 74 unit tests total, all passing
+  - Full end-to-end demonstration working
+
+**CLI Usage Examples**:
+```bash
+# List available LLM profiles
+python run_scenario.py --list-profiles
+
+# Run with real crew (standard profile)
+python run_scenario.py --scenario onboarding_simple_01 --profile deepseek-standard
+
+# Compare two temperatures side-by-side
+python run_scenario.py --scenario onboarding_simple_01 --compare deepseek-standard deepseek-creative
+
+# Dry run (simulation only)
+python run_scenario.py --scenario onboarding_simple_01 --dry-run
+```
+
 **Documentation**:
 - `product/milestone-2-testing-framework.md` - Complete milestone overview
 - `product/milestone-2-impl-plan.md` - Day-by-day implementation plan
-- `product/configuration-comparison-design.md` - ⭐ **NEW** Configuration Comparison Framework design
-- `meal_buddy/tests/scenario_tests/README.md` - Framework usage guide
+- `product/configuration-comparison-design.md` - Configuration Comparison Framework design
+- `product/configuration-comparison-usage-guide.md` - ⭐ **NEW** Complete usage guide (~650 lines)
+- `meal_buddy/tests/scenario_tests/profiles/README.md` - Profile format documentation
+- `meal_buddy/tests/scenario_tests/QUICKSTART.md` - ⭐ **NEW** Step-by-step testing guide
+- `meal_buddy/tests/scenario_tests/CLI_GUIDE.md` - Complete CLI reference
 
 ### Milestone 3: Production-Ready Features 📝 Draft
 **Status**: 📝 Draft (After Milestone 2)

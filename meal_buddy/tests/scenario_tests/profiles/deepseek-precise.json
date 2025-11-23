@@ -1,0 +1,9 @@
+{
+  "profile_id": "deepseek-precise",
+  "name": "DeepSeek Precise",
+  "description": "Lower temperature for more focused/deterministic responses",
+  "model": "deepseek-chat",
+  "temperature": 0.3,
+  "max_tokens": 4000,
+  "api_base": "https://api.deepseek.com"
+}

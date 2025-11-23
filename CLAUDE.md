@@ -329,6 +329,17 @@ docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/unit_tests
 docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/demos/demo_day2.py
 docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/demos/demo_day3.py
 docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/demos/demo_day4.py
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/demos/demo_day5.py
+
+# Run configuration comparison tests (Milestone 2 Day 5)
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/unit_tests/test_configuration_registry.py
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/unit_tests/test_comparative_runner.py
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/unit_tests/test_comparative_evaluator.py
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/unit_tests/test_comparison_analyzer.py
+
+# Run individual scenarios with CLI tool
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/run_scenario.py --list
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/run_scenario.py --scenario onboarding_simple_01 --evaluate
 ```
 
 ## Configuration
@@ -385,12 +396,61 @@ Comprehensive product documentation is available in the `product/` directory:
 - **`milestone-2-testing-framework.md`** - Testing framework milestone overview (In Progress)
 - **`milestone-2-impl-plan.md`** - Day-by-day implementation plan (In Progress)
 - **`configuration-comparison-design.md`** - Configuration Comparison Framework design (2025-11-22)
+- **`configuration-comparison-usage-guide.md`** - Complete usage guide for comparing LLM configurations (2025-11-23)
 - **`milestone-3-production-ready.md`** - Production features milestone (Draft)
 - **`archive/implementation-plan.md`** - Original MVP roadmap (Archived)
 
 For enhancement ideas and future features, see `POST_MVP_ENHANCEMENTS.md`.
 
-**Current Development Status**: Milestone 2 (Testing Framework) in progress - Days 1-4 complete. See `PROGRESS.md` for detailed implementation history.
+**Current Development Status**: Milestone 2 (Testing Framework) in progress - Days 1-5 complete. See `PROGRESS.md` for detailed implementation history.
+
+### Configuration Comparison Framework (Milestone 2 Day 5)
+
+A systematic framework for comparing different LLM configurations through blind human evaluation and statistical analysis.
+
+**Use Cases:**
+- Compare different LLM models (DeepSeek vs GPT-4)
+- Test temperature settings (0.3 vs 0.7 vs 1.0)
+- Evaluate system prompt versions
+- A/B test configuration changes before production
+
+**Quick Example:**
+```python
+from configuration_registry import ConfigurationRegistry, AgentConfiguration
+
+# 1. Register configurations
+registry = ConfigurationRegistry(config_file=None)
+config_a = AgentConfiguration(
+    config_id="deepseek-standard",
+    name="Standard",
+    model="deepseek-chat",
+    temperature=0.7,
+    description="Standard config"
+)
+registry.register(config_a)
+
+# 2. Run scenarios with both configs
+runner = ComparativeRunner(...)
+comparison_run = runner.run_comparison(
+    config_a_id="deepseek-standard",
+    config_b_id="deepseek-creative",
+    scenario_ids=["onboarding_01", "recipe_01"]
+)
+
+# 3. Conduct blind evaluation (anonymized as "A" and "B")
+evaluator = ComparativeEvaluator(...)
+session_id = evaluator.start_blind_evaluation(
+    comparison_run_id=comparison_run.run_id,
+    judge_id="your-name"
+)
+
+# 4. Analyze and get recommendations
+analyzer = ComparisonAnalyzer(...)
+report = analyzer.analyze_evaluation(session_id)
+print(f"Recommended: {report.recommended_config}")
+```
+
+See `product/configuration-comparison-usage-guide.md` for complete documentation.
 
 ## Troubleshooting
 

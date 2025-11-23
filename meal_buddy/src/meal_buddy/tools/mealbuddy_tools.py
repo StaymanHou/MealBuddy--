@@ -3,6 +3,10 @@ MealBuddy CrewAI Tools.
 
 This module provides 6 specialized tools for the MealBuddy agent to interact
 with family data, meal plans, cooking instructions, and feedback.
+
+Note: For testing with local storage instead of Google Drive, set:
+    - TEST_MODE=true
+    - TEST_DATA_PATH=/path/to/test/storage
 """
 
 from crewai.tools import tool
