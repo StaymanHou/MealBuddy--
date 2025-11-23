@@ -880,13 +880,14 @@ For performance metrics and benchmarks, see [PROGRESS.md](PROGRESS.md#performanc
 **Impact**: Centralization and maintainability
 
 - [x] **Task 1.2**: Create `constants.py` for file names ✅ COMPLETE
+- [x] **Task 2.2**: Add pytest and shared test fixtures ✅ COMPLETE
 - [ ] **Task 3.1**: Consolidate test framework documentation (requires Phase 0 completion)
-- [ ] **Task 2.2**: Create `fixtures.py` for test mocks
 
 **Deliverables**:
 - `meal_buddy/src/meal_buddy/storage/constants.py` ✅
+- Enhanced `conftest.py` with fixtures and helpers ✅
+- pytest integration (both pytest and unittest work) ✅
 - Updated milestone-2 documentation (3 files with new names)
-- Enhanced `conftest.py` with fixtures
 
 ---
 

@@ -5,7 +5,7 @@ Unit tests for integration test models.
 import unittest
 from datetime import datetime
 
-from .models import (
+from ..models import (
     EvaluatorType,
     ConversationTurn,
     TestScenario,

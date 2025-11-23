@@ -9,8 +9,8 @@ import tempfile
 import os
 from pathlib import Path
 
-from meal_buddy.tests.scenario_tests.models import AgentConfiguration
-from meal_buddy.tests.scenario_tests.configuration_registry import ConfigurationRegistry
+from ..models import AgentConfiguration
+from ..configuration_registry import ConfigurationRegistry
 
 
 class TestConfigurationRegistry(unittest.TestCase):
@@ -283,7 +283,11 @@ invalid_key:
 
         # Verify structure
         baseline = registry.get("prod-baseline")
-        self.assertIsInstance(baseline, AgentConfiguration)
+        # Note: Can't use isinstance() due to dynamic import in ConfigurationRegistry
+        # Instead, verify it has the expected attributes
+        self.assertTrue(hasattr(baseline, 'config_id'))
+        self.assertTrue(hasattr(baseline, 'model'))
+        self.assertEqual(baseline.config_id, "prod-baseline")
         self.assertEqual(baseline.model, "deepseek-chat")
 
     def test_repr(self):

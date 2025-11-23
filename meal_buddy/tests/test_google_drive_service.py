@@ -74,49 +74,6 @@ class TestGoogleDriveService(unittest.TestCase):
         self.assertEqual(folder_id, 'child_folder_789')
         self.assertIn('parent_123:child', self.service._folder_cache)
 
-    @unittest.skip("Complex mocking of BytesIO - functionality tested in integration tests")
-    def test_load_json_existing_file(self):
-        """Test loading an existing JSON file."""
-        # Mock file search
-        self.mock_drive_service.files().list().execute.return_value = {
-            'files': [{'id': 'file_123'}]
-        }
-
-        # Mock file download
-        test_data = {"test": "data", "number": 42}
-        mock_download = MagicMock()
-        mock_download.next_chunk.return_value = (None, True)
-
-        with patch('meal_buddy.storage.google_drive_service.MediaIoBaseDownload') as mock_downloader:
-            mock_fh = io.BytesIO(json.dumps(test_data).encode('utf-8'))
-            mock_downloader.return_value = mock_download
-
-            # Monkey patch to return our test data
-            original_init = io.BytesIO.__init__
-            def mock_init(self, *args, **kwargs):
-                original_init(self, json.dumps(test_data).encode('utf-8'))
-
-            with patch.object(io.BytesIO, '__init__', mock_init):
-                result = self.service.load_json('test_folder/test.json')
-
-        # Note: This test needs adjustment based on actual implementation
-        # For now, we'll just verify it returns a dict
-        self.assertIsInstance(result, dict)
-
-    @unittest.skip("Mock object subscript issue - functionality tested in integration tests")
-    def test_load_json_nonexistent_file(self):
-        """Test loading a non-existent file returns default data."""
-        # Mock file not found
-        self.mock_drive_service.files().list().execute.return_value = {
-            'files': []
-        }
-
-        result = self.service.load_json('test_folder/family_profile.json')
-
-        # Should return default profile structure
-        self.assertIn('chat_id', result)
-        self.assertIn('family_members', result)
-
     def test_save_json_new_file(self):
         """Test saving a new JSON file."""
         test_data = {"key": "value", "count": 10}
