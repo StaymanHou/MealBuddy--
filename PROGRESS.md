@@ -226,7 +226,7 @@ See `CLAUDE.md` for comprehensive setup and usage instructions.
 **Duration**: 2-3 weeks
 **Objective**: Build comprehensive testing framework to validate agent behavior
 
-**Design Update (2025-11-22)**: Original Day 5 (Manual Review) and Day 10 (Model Comparison) have been unified into a **Configuration Comparison & Manual Review Framework**. This provides more effective human evaluation through side-by-side comparison of configurations (models, temperatures, prompts, etc.) rather than rating in isolation. See `product/configuration-comparison-design.md` for complete design.
+**Design Update (2025-11-22)**: Original Day 5 (Manual Review) and Day 10 (Model Comparison) have been unified into a **Configuration Comparison & Manual Review Framework**. This provides more effective human evaluation through side-by-side comparison of configurations (models, temperatures, prompts, etc.) rather than rating in isolation. See `product/DESIGN-configuration-comparison.md` for complete design.
 
 **Why This is Important**:
 Before deploying to real users or implementing safety features, we need a scientific way to:
@@ -348,10 +348,10 @@ python run_scenario.py --scenario onboarding_simple_01 --dry-run
 ```
 
 **Documentation**:
-- `product/milestone-2-testing-framework.md` - Complete milestone overview
-- `product/milestone-2-impl-plan.md` - Day-by-day implementation plan
-- `product/configuration-comparison-design.md` - Configuration Comparison Framework design
-- `product/configuration-comparison-usage-guide.md` - ⭐ **NEW** Complete usage guide (~650 lines)
+- `product/DESIGN-milestone-2-framework.md` - Complete milestone overview
+- `product/PLAN-milestone-2.md` - Day-by-day implementation plan
+- `product/DESIGN-configuration-comparison.md` - Configuration Comparison Framework design
+- `product/GUIDE-configuration-comparison.md` - ⭐ **NEW** Complete usage guide (~650 lines)
 - `meal_buddy/tests/scenario_tests/profiles/README.md` - Profile format documentation
 - `meal_buddy/tests/scenario_tests/QUICKSTART.md` - ⭐ **NEW** Step-by-step testing guide
 - `meal_buddy/tests/scenario_tests/CLI_GUIDE.md` - Complete CLI reference
@@ -367,7 +367,7 @@ python run_scenario.py --scenario onboarding_simple_01 --dry-run
 - **Track 3 (Reliability)**: Data retention rules, error recovery
 
 **Documentation**:
-- `product/milestone-3-production-ready.md` - Draft feature specifications
+- `product/PLAN-milestone-3.md` - Draft feature specifications
 
 ### Future: Beta Launch & Iteration
 - Recruit 5-10 beta families
@@ -390,7 +390,7 @@ python run_scenario.py --scenario onboarding_simple_01 --dry-run
    - Comparative scenario runner (run scenarios across configs)
    - Side-by-side human evaluation CLI (3 modes: Binary/Rating/Detailed)
    - Statistical analysis & reporting (win rates, significance testing)
-   - See `product/configuration-comparison-design.md` for details
+   - See `product/DESIGN-configuration-comparison.md` for details
 
 **Completed This Session (2025-11-22)**:
 - ✅ Day 1: LocalFileSystemService with 24 unit tests
@@ -398,9 +398,9 @@ python run_scenario.py --scenario onboarding_simple_01 --dry-run
 - ✅ Day 3: LLM-as-judge evaluator with 7 unit tests
 - ✅ Day 4: Automated evaluators (AllergenChecker, ToolCallValidator, DataStructureValidator) with 14 unit tests
 - ✅ **Design Session**: Unified Day 5 + Day 10 into Configuration Comparison Framework
-  - Created comprehensive design document (`product/configuration-comparison-design.md`)
-  - Updated implementation plan (`product/milestone-2-impl-plan.md`)
-  - Updated milestone overview (`product/milestone-2-testing-framework.md`)
+  - Created comprehensive design document (`product/DESIGN-configuration-comparison.md`)
+  - Updated implementation plan (`product/PLAN-milestone-2.md`)
+  - Updated milestone overview (`product/DESIGN-milestone-2-framework.md`)
   - Synced PROGRESS.md and CLAUDE.md with design changes
 - ✅ Renamed `integration` → `scenario_tests` for clarity
 - ✅ Created comprehensive README.md for framework usage

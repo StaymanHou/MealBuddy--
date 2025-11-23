@@ -432,7 +432,7 @@ These will be answered during detailed planning before Milestone 3 starts.
 
 - `POST_MVP_ENHANCEMENTS.md` - Detailed enhancement descriptions
 - `PROGRESS.md` - MVP completion and known issues
-- `product/milestone-2-testing-framework.md` - Testing framework overview
+- `product/DESIGN-milestone-2-framework.md` - Testing framework overview
 
 ---
 

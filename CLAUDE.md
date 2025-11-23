@@ -493,19 +493,19 @@ The architecture supports multiple storage backends through an adapter pattern:
 
 - **Current (MVP)**: Google Drive (JSON files)
 - **Future Options**: AWS S3, PostgreSQL, MySQL, MongoDB
-- See `product/architecture.md` for migration path
+- See `product/DESIGN-architecture.md` for migration path
 
 ## Product Documentation
 
 Comprehensive product documentation is available in the `product/` directory:
 
-- **`requirements.md`** - Product requirements, use cases, and success metrics
-- **`architecture.md`** - Detailed system architecture, data models, and agent design
-- **`milestone-2-testing-framework.md`** - Testing framework milestone overview (In Progress)
-- **`milestone-2-impl-plan.md`** - Day-by-day implementation plan (In Progress)
-- **`configuration-comparison-design.md`** - Configuration Comparison Framework design (2025-11-22)
-- **`configuration-comparison-usage-guide.md`** - Complete usage guide for comparing LLM configurations (2025-11-23)
-- **`milestone-3-production-ready.md`** - Production features milestone (Draft)
+- **`GUIDE-requirements.md`** - Product requirements, use cases, and success metrics
+- **`DESIGN-architecture.md`** - Detailed system architecture, data models, and agent design
+- **`DESIGN-milestone-2-framework.md`** - Testing framework milestone overview (In Progress)
+- **`PLAN-milestone-2.md`** - Day-by-day implementation plan (In Progress)
+- **`DESIGN-configuration-comparison.md`** - Configuration Comparison Framework design (2025-11-22)
+- **`GUIDE-configuration-comparison.md`** - Complete usage guide for comparing LLM configurations (2025-11-23)
+- **`PLAN-milestone-3.md`** - Production features milestone (Draft)
 - **`archive/implementation-plan.md`** - Original MVP roadmap (Archived)
 
 For enhancement ideas and future features, see `POST_MVP_ENHANCEMENTS.md`.
@@ -558,7 +558,7 @@ report = analyzer.analyze_evaluation(session_id)
 print(f"Recommended: {report.recommended_config}")
 ```
 
-See `product/configuration-comparison-usage-guide.md` for complete documentation.
+See `product/GUIDE-configuration-comparison.md` for complete documentation.
 
 ## Troubleshooting
 

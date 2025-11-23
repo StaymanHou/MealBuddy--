@@ -705,8 +705,8 @@ After mastering the Configuration Comparison Framework:
 
 ## Additional Resources
 
-- **Design Document**: `product/configuration-comparison-design.md`
-- **Implementation Plan**: `product/milestone-2-impl-plan.md`
+- **Design Document**: `product/DESIGN-configuration-comparison.md`
+- **Implementation Plan**: `product/PLAN-milestone-2.md`
 - **Demo Script**: `meal_buddy/tests/scenario_tests/demos/demo_day5.py`
 - **Unit Tests**: `meal_buddy/tests/scenario_tests/unit_tests/test_*.py`
 

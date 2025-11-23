@@ -19,7 +19,7 @@ After completing Day 4, we revised the design to combine Day 5 and Day 10 into a
 - **Day 10**: Now "First Scenario Comparisons & Validation" (uses framework from Day 5)
 - **Rationale**: Human evaluation is more effective with side-by-side comparison rather than rating in isolation
 - **Broader Scope**: Compare ANY configuration parameters (models, temperatures, prompts, tools, etc.), not just models
-- **Design Document**: See `product/configuration-comparison-design.md` for complete design
+- **Design Document**: See `product/DESIGN-configuration-comparison.md` for complete design
 
 This unified approach provides higher value through comparative evaluation while maintaining the same overall timeline.
 

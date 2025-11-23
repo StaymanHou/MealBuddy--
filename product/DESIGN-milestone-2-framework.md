@@ -20,7 +20,7 @@ Build a comprehensive, statistically sound testing framework for evaluating Crew
 
 **Solution**: Statistical testing framework with automated evaluation and side-by-side comparative human evaluation, running each scenario 5x to measure reliability.
 
-**Design Update (2025-11-22)**: Original Day 5 (Manual Review) and Day 10 (Model Comparison) have been unified into a single Configuration Comparison & Manual Review Framework. Human evaluation is more effective when comparing configurations side-by-side rather than rating in isolation. See `product/configuration-comparison-design.md` for detailed design.
+**Design Update (2025-11-22)**: Original Day 5 (Manual Review) and Day 10 (Model Comparison) have been unified into a single Configuration Comparison & Manual Review Framework. Human evaluation is more effective when comparing configurations side-by-side rather than rating in isolation. See `product/DESIGN-configuration-comparison.md` for detailed design.
 
 ---
 
@@ -462,9 +462,9 @@ python reporting/generate_report.py --output test_report.html
 2. `meal_buddy/tests/scenario_tests/docs/comparison_guide.md` - Configuration comparison guide
 3. Scenario design guidelines
 4. CI/CD integration guide
-5. This milestone document (product/milestone-2-testing-framework.md)
-6. Implementation plan (product/milestone-2-impl-plan.md)
-7. Design document (product/configuration-comparison-design.md)
+5. This milestone document (product/DESIGN-milestone-2-framework.md)
+6. Implementation plan (product/PLAN-milestone-2.md)
+7. Design document (product/DESIGN-configuration-comparison.md)
 
 ### Data Deliverables
 1. Baseline test results (current prompts)
@@ -505,7 +505,7 @@ These are valuable but out of scope for Milestone 2:
 **Week 2**: Scenarios (50+ scenarios across 4 categories)
 **Week 3**: Polish (reporting, documentation, optimization)
 
-See `product/milestone-2-impl-plan.md` for detailed day-by-day breakdown.
+See `product/PLAN-milestone-2.md` for detailed day-by-day breakdown.
 
 ---
 
