@@ -8,6 +8,7 @@ capturing tool calls, and collecting artifacts for evaluation.
 import logging
 import time
 import json
+import os
 from typing import Dict, Any, List, Optional
 from datetime import datetime
 from pathlib import Path

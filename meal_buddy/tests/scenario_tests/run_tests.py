@@ -8,6 +8,10 @@ import sys
 import os
 import unittest
 
+# Add src to path
+# Note: conftest.py is only loaded by pytest, not unittest.TestLoader
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src'))
+
 # Now we can run tests
 if __name__ == '__main__':
     # Discover and run all tests in this directory

@@ -62,7 +62,7 @@ class TestSmokeTests(unittest.TestCase):
         self.assertIn(EvaluatorType.LLM_JUDGE, runner.evaluator_registry)
         self.assertEqual(runner.evaluator_registry[EvaluatorType.LLM_JUDGE], mock_evaluator)
 
-    @patch('meal_buddy.tests.integration.test_harness.TestHarness.execute_conversation')
+    @patch.object(TestHarness, 'execute_conversation')
     def test_scenario_runner_single_run(self, mock_execute):
         """Test running a scenario once (mocked conversation)."""
         # Setup mock
@@ -102,7 +102,7 @@ class TestSmokeTests(unittest.TestCase):
         self.assertEqual(len(result.individual_results), 1)
         self.assertTrue(result.individual_results[0].passed)
 
-    @patch('meal_buddy.tests.integration.test_harness.TestHarness.execute_conversation')
+    @patch.object(TestHarness, 'execute_conversation')
     def test_scenario_runner_multiple_runs(self, mock_execute):
         """Test running a scenario multiple times."""
         # Setup mock to return success
@@ -147,7 +147,7 @@ class TestSmokeTests(unittest.TestCase):
         self.assertEqual(result.pass_rate, 1.0)
         self.assertEqual(mock_execute.call_count, 3)
 
-    @patch('meal_buddy.tests.integration.test_harness.TestHarness.execute_conversation')
+    @patch.object(TestHarness, 'execute_conversation')
     def test_scenario_runner_partial_success(self, mock_execute):
         """Test scenario where some runs fail."""
         from .models import ConversationResult

@@ -3,6 +3,7 @@ Unit tests for ChatDataManager.
 """
 
 import unittest
+import os
 from unittest.mock import Mock, patch, MagicMock
 from datetime import datetime
 from meal_buddy.storage.chat_data_manager import ChatDataManager
