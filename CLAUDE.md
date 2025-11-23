@@ -144,6 +144,114 @@ MealBuddy/
 └── CLAUDE.md                        # This file
 ```
 
+## Documentation Organization
+
+This project follows a clear documentation taxonomy based on **purpose** rather than location.
+
+### Documentation Categories
+
+#### 1. Technical Reference Documentation (DESIGN-*)
+**Purpose**: Explain HOW the system works internally (for developers modifying the system)
+
+**Naming Convention**: `DESIGN-*.md`
+
+**Examples**:
+- `product/DESIGN-architecture.md` - System architecture, data models, agent design
+- `product/DESIGN-configuration-comparison.md` - Feature design specifications
+- `product/DESIGN-milestone-2-framework.md` - Testing framework architecture
+
+**Characteristics**:
+- Technical depth, explains internal mechanisms
+- Target audience: Developers working on the codebase
+- Changes when implementation changes
+
+#### 2. User/Integration Documentation (GUIDE-*)
+**Purpose**: Explain WHAT the system does and HOW TO USE it (for users and integrators)
+
+**Naming Convention**: `GUIDE-*.md`
+
+**Examples**:
+- `CLAUDE.md` - Master setup guide, usage examples, command reference (special case)
+- `product/GUIDE-requirements.md` - Product requirements, use cases
+- `product/GUIDE-configuration-comparison.md` - Feature usage guide
+
+**Characteristics**:
+- Task-oriented (how to accomplish X)
+- Less technical depth
+- Target audience: Users, operators, new developers
+- Changes when features change
+
+#### 3. Project Management Documentation (PLAN-*, STATUS-*)
+**Purpose**: Track WHAT has been done and WHAT will be done (for project tracking)
+
+**Naming Convention**: `PLAN-*.md` for roadmaps, `STATUS-*.md` for tracking
+
+**Examples**:
+- `PROGRESS.md` - Historical development log (special case, append-only)
+- `product/PLAN-milestone-2.md` - Implementation timeline
+- `POST_MVP_ENHANCEMENTS.md` - Future roadmap (special case)
+- `REFACTORING_PLAN.md` - Work planning
+
+**Characteristics**:
+- Time-based organization, status tracking
+- Target audience: Project manager, stakeholders
+- Append-only (historical record)
+
+#### 4. In-Context Documentation (README.md in directories)
+**Purpose**: Explain specific directory/module context (for navigation and orientation)
+
+**Examples**:
+- `scripts/README.md` - What's in scripts/ directory
+- `credentials/README.md` - What's in credentials/ directory
+- `meal_buddy/tests/scenario_tests/README.md` - What's in scenario_tests/
+
+**Characteristics**:
+- Directory-scoped, quick orientation
+- Target audience: Anyone browsing the codebase
+- Lives alongside the code it documents
+
+### Documentation Rules
+
+**Rule 1: Use Naming Prefixes for Clarity**
+- Technical designs: `DESIGN-{topic}.md`
+- User guides: `GUIDE-{topic}.md`
+- Implementation plans: `PLAN-{topic}.md`
+- Status tracking: `STATUS-{topic}.md` (or append to PROGRESS.md)
+
+**Rule 2: Master Documents Link to Details**
+- `CLAUDE.md` = Master setup guide → links to `product/GUIDE-*.md`
+- `PROGRESS.md` = Historical record → links to `product/PLAN-*.md`
+- Keep master docs concise, details in `product/`
+
+**Rule 3: In-Context READMEs Stay Local**
+- Directory-specific READMEs stay in their directories
+- Focus on "what's here" and "how to navigate"
+- Link to master docs for detailed information
+
+**Rule 4: Archive Old Content**
+- Keep `product/archive/` for historical versions
+- When major refactoring happens, archive old docs rather than delete
+- Archive by version: `archive/v0.1/`, `archive/v0.2/`, etc.
+
+**Rule 5: Single Source of Truth**
+- Each piece of information should have ONE canonical location
+- Other documents should link to it, not duplicate it
+- If duplication is absolutely necessary, add a comment: `<!-- SOURCE: path/to/canonical.md -->`
+
+### Current Documentation Map
+
+| Purpose | Location | Naming |
+|---------|----------|--------|
+| Master setup guide | `CLAUDE.md` | Special case |
+| Development history | `PROGRESS.md` | Special case |
+| Future roadmap | `POST_MVP_ENHANCEMENTS.md` | Special case |
+| System architecture | `product/DESIGN-architecture.md` | Technical reference |
+| Product requirements | `product/GUIDE-requirements.md` | User guide |
+| Milestone plans | `product/PLAN-milestone-*.md` | Project management |
+| Feature designs | `product/DESIGN-{feature}.md` | Technical reference |
+| Feature guides | `product/GUIDE-{feature}.md` | User guide |
+| Setup procedures | `credentials/README.md`, `scripts/README.md` | In-context |
+
 ## Setup Instructions
 
 ### Prerequisites
