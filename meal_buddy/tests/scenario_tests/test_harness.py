@@ -15,6 +15,7 @@ from pathlib import Path
 
 from meal_buddy.storage.local_filesystem_service import LocalFileSystemService
 from meal_buddy.storage.chat_data_manager import ChatDataManager
+from meal_buddy.storage.constants import ALL_DATA_FILES
 
 # Import models from same directory
 import importlib.util
@@ -360,12 +361,7 @@ class TestHarness:
         """
         data_state = {}
 
-        data_files = [
-            "family_profile.json",
-            "meal_plans.json",
-            "conversation_history.json",
-            "cooking_feedback.json"
-        ]
+        data_files = ALL_DATA_FILES
 
         for filename in data_files:
             file_path = Path(storage_path) / filename

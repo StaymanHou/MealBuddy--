@@ -6,6 +6,12 @@ services (GoogleDriveService, LocalFileSystemService, etc.).
 """
 
 from typing import Dict, Any
+from .constants import (
+    FAMILY_PROFILE_FILE,
+    MEAL_PLANS_FILE,
+    CONVERSATION_HISTORY_FILE,
+    COOKING_FEEDBACK_FILE
+)
 
 
 # Default schema for family profile data
@@ -68,7 +74,7 @@ def get_default_data(file_path: str) -> Dict[str, Any]:
     Get default data structure based on file type.
 
     This function determines the appropriate default schema based on the
-    file path pattern (e.g., "family_profile" in path -> family profile schema).
+    file path pattern. It matches against the file name constants.
 
     Args:
         file_path: Path to the file (e.g., "folder/family_profile.json")
@@ -76,13 +82,13 @@ def get_default_data(file_path: str) -> Dict[str, Any]:
     Returns:
         Default data structure matching the file type, or empty dict if unknown
     """
-    if "family_profile" in file_path:
+    if FAMILY_PROFILE_FILE in file_path:
         return FAMILY_PROFILE_SCHEMA.copy()
-    elif "meal_plans" in file_path:
+    elif MEAL_PLANS_FILE in file_path:
         return MEAL_PLANS_SCHEMA.copy()
-    elif "conversation_history" in file_path:
+    elif CONVERSATION_HISTORY_FILE in file_path:
         return CONVERSATION_HISTORY_SCHEMA.copy()
-    elif "cooking_feedback" in file_path:
+    elif COOKING_FEEDBACK_FILE in file_path:
         return COOKING_FEEDBACK_SCHEMA.copy()
 
     return {}

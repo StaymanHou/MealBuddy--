@@ -9,6 +9,13 @@ from datetime import datetime
 from typing import Optional, Dict, Any, List
 from .google_drive_service import GoogleDriveService
 from .local_filesystem_service import LocalFileSystemService
+from .constants import (
+    FAMILY_PROFILE_FILE,
+    MEAL_PLANS_FILE,
+    CONVERSATION_HISTORY_FILE,
+    COOKING_FEEDBACK_FILE,
+    ALL_DATA_FILES
+)
 import logging
 import os
 
@@ -167,7 +174,7 @@ class ChatDataManager:
         Returns:
             Family profile dictionary
         """
-        file_path = f"{self.folder_path}/family_profile.json"
+        file_path = f"{self.folder_path}/{FAMILY_PROFILE_FILE}"
         return self.drive.load_json(file_path)
 
     def save_profile(self, data: Dict[str, Any]) -> bool:
@@ -181,7 +188,7 @@ class ChatDataManager:
             True if successful
         """
         data["last_updated"] = datetime.now().isoformat()
-        file_path = f"{self.folder_path}/family_profile.json"
+        file_path = f"{self.folder_path}/{FAMILY_PROFILE_FILE}"
         return self.drive.save_json(file_path, data)
 
     def update_profile_field(
@@ -222,7 +229,7 @@ class ChatDataManager:
         Returns:
             Meal plans dictionary
         """
-        file_path = f"{self.folder_path}/meal_plans.json"
+        file_path = f"{self.folder_path}/{MEAL_PLANS_FILE}"
         return self.drive.load_json(file_path)
 
     def save_meal_plans(self, data: Dict[str, Any]) -> bool:
@@ -235,7 +242,7 @@ class ChatDataManager:
         Returns:
             True if successful
         """
-        file_path = f"{self.folder_path}/meal_plans.json"
+        file_path = f"{self.folder_path}/{MEAL_PLANS_FILE}"
         return self.drive.save_json(file_path, data)
 
     def get_current_meal_plan(self) -> Optional[Dict[str, Any]]:
@@ -294,7 +301,7 @@ class ChatDataManager:
         Returns:
             Conversation history dictionary
         """
-        file_path = f"{self.folder_path}/conversation_history.json"
+        file_path = f"{self.folder_path}/{CONVERSATION_HISTORY_FILE}"
         return self.drive.load_json(file_path)
 
     def append_conversation(
@@ -341,7 +348,7 @@ class ChatDataManager:
             "last_interaction": datetime.now().isoformat()
         }
 
-        file_path = f"{self.folder_path}/conversation_history.json"
+        file_path = f"{self.folder_path}/{CONVERSATION_HISTORY_FILE}"
         success = self.drive.save_json(file_path, history)
 
         if success:
@@ -356,7 +363,7 @@ class ChatDataManager:
         Returns:
             Cooking feedback dictionary
         """
-        file_path = f"{self.folder_path}/cooking_feedback.json"
+        file_path = f"{self.folder_path}/{COOKING_FEEDBACK_FILE}"
         return self.drive.load_json(file_path)
 
     def save_cooking_feedback(
@@ -412,7 +419,7 @@ class ChatDataManager:
             "most_cooked_dishes": self._calculate_most_cooked(recipes)
         }
 
-        file_path = f"{self.folder_path}/cooking_feedback.json"
+        file_path = f"{self.folder_path}/{COOKING_FEEDBACK_FILE}"
         success = self.drive.save_json(file_path, data)
 
         if success:
@@ -449,7 +456,7 @@ class ChatDataManager:
             "created_at": datetime.now().isoformat()
         })
 
-        file_path = f"{self.folder_path}/cooking_feedback.json"
+        file_path = f"{self.folder_path}/{COOKING_FEEDBACK_FILE}"
         return self.drive.save_json(file_path, data)
 
     def get_dish_history(self, dish_name: str) -> List[Dict[str, Any]]:
@@ -522,12 +529,7 @@ class ChatDataManager:
         """
         logger.warning(f"Clearing all data for chat: {self.chat_id}")
 
-        files = [
-            "family_profile.json",
-            "meal_plans.json",
-            "conversation_history.json",
-            "cooking_feedback.json"
-        ]
+        files = ALL_DATA_FILES
 
         success = True
         for file_name in files:
