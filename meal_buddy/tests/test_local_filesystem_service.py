@@ -10,6 +10,7 @@ import shutil
 from pathlib import Path
 
 from meal_buddy.storage.local_filesystem_service import LocalFileSystemService
+from meal_buddy.storage.default_schemas import get_default_data
 
 
 class TestLocalFileSystemService(unittest.TestCase):
@@ -228,7 +229,7 @@ class TestLocalFileSystemService(unittest.TestCase):
 
     def test_get_default_data_family_profile(self):
         """Test getting default family profile data."""
-        result = self.service._get_default_data('test/family_profile.json')
+        result = get_default_data('test/family_profile.json')
 
         self.assertIn('chat_id', result)
         self.assertIn('family_members', result)
@@ -239,7 +240,7 @@ class TestLocalFileSystemService(unittest.TestCase):
 
     def test_get_default_data_meal_plans(self):
         """Test getting default meal plans data."""
-        result = self.service._get_default_data('test/meal_plans.json')
+        result = get_default_data('test/meal_plans.json')
 
         self.assertIn('current_week', result)
         self.assertIn('history', result)
@@ -247,7 +248,7 @@ class TestLocalFileSystemService(unittest.TestCase):
 
     def test_get_default_data_conversation_history(self):
         """Test getting default conversation history data."""
-        result = self.service._get_default_data('test/conversation_history.json')
+        result = get_default_data('test/conversation_history.json')
 
         self.assertIn('interactions', result)
         self.assertIn('metadata', result)
@@ -256,7 +257,7 @@ class TestLocalFileSystemService(unittest.TestCase):
 
     def test_get_default_data_cooking_feedback(self):
         """Test getting default cooking feedback data."""
-        result = self.service._get_default_data('test/cooking_feedback.json')
+        result = get_default_data('test/cooking_feedback.json')
 
         self.assertIn('recipes_completed', result)
         self.assertIn('optimization_notes', result)

@@ -13,6 +13,8 @@ import logging
 import time
 import uuid
 
+from .default_schemas import get_default_data
+
 logger = logging.getLogger(__name__)
 
 
@@ -110,7 +112,7 @@ class LocalFileSystemService:
 
         if not resolved_path.exists():
             logger.info(f"File not found, returning default data: {file_path}")
-            return self._get_default_data(file_path)
+            return get_default_data(file_path)
 
         try:
             with open(resolved_path, 'r', encoding='utf-8') as f:
@@ -120,10 +122,10 @@ class LocalFileSystemService:
 
         except json.JSONDecodeError as e:
             logger.error(f"Invalid JSON in file {file_path}: {e}")
-            return self._get_default_data(file_path)
+            return get_default_data(file_path)
         except IOError as e:
             logger.error(f"Error reading file {file_path}: {e}")
-            return self._get_default_data(file_path)
+            return get_default_data(file_path)
 
     def save_json(
         self,
@@ -228,69 +230,6 @@ class LocalFileSystemService:
         except OSError as e:
             logger.error(f"Error listing files in {folder_path}: {e}")
             return []
-
-    def _get_default_data(self, file_path: str) -> Dict[str, Any]:
-        """
-        Get default data structure based on file type.
-
-        Args:
-            file_path: Path to the file
-
-        Returns:
-            Default data structure
-        """
-        if "family_profile" in file_path:
-            return {
-                "chat_id": "",
-                "chat_type": "",
-                "chat_title": "",
-                "created_at": "",
-                "last_updated": "",
-                "family_members": {},
-                "shared_dietary_habits": {
-                    "meals_per_day": 0,
-                    "cooking_frequency": "",
-                    "cuisine_preferences": []
-                },
-                "cooking_preferences": {
-                    "difficulty_level": "",
-                    "time_constraints": {},
-                    "equipment_available": []
-                },
-                "nutrition_needs": {
-                    "restrictions": [],
-                    "goals": []
-                },
-                "ingredient_inventory": {
-                    "items": [],
-                    "last_updated": ""
-                }
-            }
-        elif "meal_plans" in file_path:
-            return {
-                "current_week": {},
-                "history": []
-            }
-        elif "conversation_history" in file_path:
-            return {
-                "interactions": [],
-                "metadata": {
-                    "total_messages": 0,
-                    "last_interaction": ""
-                }
-            }
-        elif "cooking_feedback" in file_path:
-            return {
-                "recipes_completed": [],
-                "optimization_notes": [],
-                "stats": {
-                    "total_dishes_cooked": 0,
-                    "average_rating": 0.0,
-                    "most_cooked_dishes": []
-                }
-            }
-
-        return {}
 
     def cleanup(self):
         """

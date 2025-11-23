@@ -866,12 +866,13 @@ For performance metrics and benchmarks, see [PROGRESS.md](PROGRESS.md#performanc
 **Impact**: Highest duplication elimination
 
 - [x] **Task 2.1**: Create `conftest.py` - eliminates 76 lines (19 files) ✅ COMPLETE
-- [ ] **Task 1.1**: Extract `default_schemas.py` - eliminates 62-line duplication
+- [x] **Task 1.1**: Extract `default_schemas.py` - eliminates 62-line duplication ✅ COMPLETE
 
 **Deliverables**:
-- `meal_buddy/tests/conftest.py`
-- `meal_buddy/src/meal_buddy/storage/default_schemas.py`
-- Updates to 21 files total
+- `meal_buddy/tests/conftest.py` ✅
+- `meal_buddy/src/meal_buddy/storage/default_schemas.py` ✅
+- Updates to 21 files total (conftest) ✅
+- Updates to 4 files for default_schemas ✅
 
 ---
 
