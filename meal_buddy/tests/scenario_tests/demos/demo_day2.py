@@ -10,11 +10,7 @@ This script demonstrates that all Day 2 components work correctly:
 This verifies the acceptance criteria for Day 2.
 """
 
-import sys
 import os
-
-# Add src to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src'))
 
 # Import using module loading to avoid circular import issues
 import importlib.util

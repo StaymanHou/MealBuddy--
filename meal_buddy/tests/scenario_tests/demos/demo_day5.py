@@ -13,16 +13,12 @@ The workflow simulates comparing two DeepSeek configurations:
 """
 
 import os
-import sys
 import json
 import uuid
 import tempfile
 import importlib.util
 from datetime import datetime
 from pathlib import Path
-
-# Add src directory to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src'))
 
 # Dynamic imports
 _current_dir = os.path.dirname(os.path.abspath(__file__))

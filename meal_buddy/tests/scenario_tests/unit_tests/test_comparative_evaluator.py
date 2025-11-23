@@ -10,11 +10,7 @@ import os
 import json
 from pathlib import Path
 from unittest.mock import Mock
-import sys
 import importlib.util
-
-# Add project root to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src'))
 
 # Load modules dynamically
 _current_dir = os.path.dirname(os.path.abspath(__file__))

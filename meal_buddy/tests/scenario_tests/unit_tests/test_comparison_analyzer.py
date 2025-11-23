@@ -11,10 +11,6 @@ import json
 from pathlib import Path
 from unittest.mock import Mock, MagicMock, patch
 from datetime import datetime
-import sys
-
-# Add parent directories to path for imports
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src'))
 
 # Dynamic imports to avoid module path issues
 import importlib.util

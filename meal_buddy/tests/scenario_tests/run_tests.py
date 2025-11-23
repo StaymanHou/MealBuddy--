@@ -8,10 +8,6 @@ import sys
 import os
 import unittest
 
-# Add src to path
-src_path = os.path.join(os.path.dirname(__file__), '..', '..', 'src')
-sys.path.insert(0, os.path.abspath(src_path))
-
 # Now we can run tests
 if __name__ == '__main__':
     # Discover and run all tests in this directory

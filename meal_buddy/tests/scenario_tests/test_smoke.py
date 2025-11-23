@@ -5,10 +5,6 @@ These tests verify that the basic infrastructure works without
 requiring LLM calls or complex evaluations.
 """
 
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src'))
-
 import unittest
 from unittest.mock import Mock, patch
 

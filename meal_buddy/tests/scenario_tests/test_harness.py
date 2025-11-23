@@ -5,17 +5,12 @@ This module provides the core infrastructure for running test scenarios,
 capturing tool calls, and collecting artifacts for evaluation.
 """
 
-import sys
-import os
 import logging
 import time
 import json
 from typing import Dict, Any, List, Optional
 from datetime import datetime
 from pathlib import Path
-
-# Add src directory to path for imports
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src'))
 
 from meal_buddy.storage.local_filesystem_service import LocalFileSystemService
 from meal_buddy.storage.chat_data_manager import ChatDataManager

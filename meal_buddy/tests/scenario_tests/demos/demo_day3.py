@@ -6,13 +6,9 @@ showing how scenarios are evaluated, logs are saved, and results are analyzed.
 """
 
 import os
-import sys
 import uuid
 import importlib.util
 from datetime import datetime
-
-# Add src directory to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src'))
 
 # Dynamic imports
 _current_dir = os.path.dirname(os.path.abspath(__file__))

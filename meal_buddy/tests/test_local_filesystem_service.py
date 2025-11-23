@@ -5,12 +5,9 @@ Unit tests for LocalFileSystemService.
 import unittest
 import json
 import os
-import sys
 import tempfile
 import shutil
 from pathlib import Path
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
 from meal_buddy.storage.local_filesystem_service import LocalFileSystemService
 

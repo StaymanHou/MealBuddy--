@@ -36,9 +36,6 @@ from pathlib import Path
 from datetime import datetime
 import importlib.util
 
-# Add src to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src'))
-
 # Dynamic imports
 _current_dir = os.path.dirname(os.path.abspath(__file__))
 

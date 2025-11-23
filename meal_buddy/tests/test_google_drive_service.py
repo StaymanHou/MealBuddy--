@@ -6,9 +6,6 @@ import unittest
 from unittest.mock import Mock, patch, MagicMock
 import json
 import io
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
 from meal_buddy.storage.google_drive_service import GoogleDriveService
 

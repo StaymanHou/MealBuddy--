@@ -9,9 +9,6 @@ import unittest
 import sys
 import os
 
-# Add the src directory to Python path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
-
 def run_tests():
     """Run all unit tests."""
     # Discover and run all tests

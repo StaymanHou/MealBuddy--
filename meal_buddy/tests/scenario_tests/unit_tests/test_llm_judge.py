@@ -8,14 +8,10 @@ consistent, structured output.
 
 import unittest
 import os
-import sys
 import uuid
 import importlib.util
 from datetime import datetime
 from unittest.mock import Mock, patch
-
-# Add src directory to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src'))
 
 # Dynamic imports to avoid module path issues
 _current_dir = os.path.dirname(os.path.abspath(__file__))
