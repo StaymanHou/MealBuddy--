@@ -2,6 +2,8 @@
 
 This directory contains setup and verification scripts for the MealBuddy project.
 
+**For complete setup instructions**, see [CLAUDE.md - Setup Instructions](../CLAUDE.md#setup) in the project root.
+
 ## Setup Scripts
 
 ### `setup_oauth.py`

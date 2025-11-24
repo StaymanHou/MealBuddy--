@@ -19,6 +19,8 @@
 
 ## 🚀 Quick Start
 
+For complete setup instructions, see **[CLAUDE.md - Setup Instructions](CLAUDE.md#setup)**.
+
 ### Prerequisites
 
 - Docker and Docker Compose

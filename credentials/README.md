@@ -1,5 +1,13 @@
 # Google Drive OAuth 2.0 Setup
 
+This directory contains Google Drive API credentials for MealBuddy.
+
+**For complete setup instructions**, see [CLAUDE.md - Setup Instructions](../CLAUDE.md#setup) in the project root.
+
+This document provides OAuth-specific technical details for Google Drive authentication.
+
+---
+
 ## Step 1: Create OAuth 2.0 Credentials
 
 1. Go to [Google Cloud Console](https://console.cloud.google.com/)

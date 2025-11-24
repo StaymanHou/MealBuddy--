@@ -240,24 +240,24 @@ This project follows a clear documentation taxonomy based on **purpose** rather 
 | Feature guides | `product/GUIDE-{feature}.md` | User guide |
 | Setup procedures | `credentials/README.md`, `scripts/README.md` | In-context |
 
-## Setup Instructions
+## Setup Instructions {#setup}
 
-### Prerequisites
+### Prerequisites {#prerequisites}
 
 - Docker and Docker Compose installed
 - Telegram account
 - DeepSeek API key (or other OpenAI-compatible LLM provider)
 - Google Cloud Project with Drive API enabled (for data storage)
 
-### 1. Get a Telegram Bot Token
+### 1. Get a Telegram Bot Token {#telegram-setup}
 
 Create a bot via [@BotFather](https://t.me/botfather) and copy the token.
 
-### 2. Get DeepSeek API Key
+### 2. Get DeepSeek API Key {#deepseek-setup}
 
 Get your API key from [DeepSeek Platform](https://platform.deepseek.com).
 
-### 3. Set Up Google Drive API
+### 3. Set Up Google Drive API {#google-drive-setup}
 
 **Authentication Method**: OAuth 2.0 (works with personal Google Drive)
 
@@ -274,7 +274,7 @@ docker-compose exec crewai-app python scripts/setup_oauth.py
 docker-compose exec crewai-app python scripts/test_google_drive.py
 ```
 
-### 4. Configure Environment
+### 4. Configure Environment {#env-config}
 
 ```bash
 # Copy the example environment file
@@ -294,7 +294,7 @@ GOOGLE_DRIVE_FOLDER_NAME=<your_drive_folder_path>
 
 See `.env.example` for all available options.
 
-### 5. Build and Run
+### 5. Build and Run {#build-run}
 
 ```bash
 # Build the Docker image
