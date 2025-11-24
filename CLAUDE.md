@@ -28,7 +28,10 @@ docker-compose exec crewai-app python -m meal_buddy.src.meal_buddy.telegram_bot
 
 **Running Tests:**
 ```bash
-# Unit tests
+# Unit tests (pytest - recommended)
+docker-compose exec crewai-app pytest meal_buddy/tests/ -v
+
+# Unit tests (legacy unittest runner also works)
 docker-compose exec crewai-app python meal_buddy/tests/run_tests.py
 
 # Verification scripts
@@ -421,17 +424,25 @@ docker-compose up -d
 
 ### Running Tests
 
+**Testing Framework**: This project uses **pytest** as the preferred test runner. While some tests still use `unittest.TestCase` classes (for backward compatibility), all tests run via pytest.
+
 ```bash
-# Run all unit tests (MVP)
+# Run all tests with pytest (RECOMMENDED)
+docker-compose exec crewai-app pytest meal_buddy/tests/ -v
+
+# Run all tests (legacy unittest runner also works)
 docker-compose exec crewai-app python meal_buddy/tests/run_tests.py
 
 # Run specific test file
-docker-compose exec crewai-app python -m pytest meal_buddy/tests/test_mealbuddy_tools.py -v
+docker-compose exec crewai-app pytest meal_buddy/tests/test_mealbuddy_tools.py -v
+
+# Run with coverage
+docker-compose exec crewai-app pytest meal_buddy/tests/ --cov=meal_buddy --cov-report=term-missing
 
 # Run scenario tests (Milestone 2)
-docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/unit_tests/test_integration_models.py
-docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/unit_tests/test_llm_judge.py
-docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/unit_tests/test_automated_evaluators.py
+docker-compose exec crewai-app pytest meal_buddy/tests/scenario_tests/unit_tests/test_integration_models.py -v
+docker-compose exec crewai-app pytest meal_buddy/tests/scenario_tests/unit_tests/test_llm_judge.py -v
+docker-compose exec crewai-app pytest meal_buddy/tests/scenario_tests/unit_tests/test_automated_evaluators.py -v
 
 # Run scenario test demos
 docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/demos/demo_day2.py
@@ -440,14 +451,43 @@ docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/demos/demo
 docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/demos/demo_day5.py
 
 # Run configuration comparison tests (Milestone 2 Day 5)
-docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/unit_tests/test_configuration_registry.py
-docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/unit_tests/test_comparative_runner.py
-docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/unit_tests/test_comparative_evaluator.py
-docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/unit_tests/test_comparison_analyzer.py
+docker-compose exec crewai-app pytest meal_buddy/tests/scenario_tests/unit_tests/test_configuration_registry.py -v
+docker-compose exec crewai-app pytest meal_buddy/tests/scenario_tests/unit_tests/test_comparative_runner.py -v
+docker-compose exec crewai-app pytest meal_buddy/tests/scenario_tests/unit_tests/test_comparative_evaluator.py -v
+docker-compose exec crewai-app pytest meal_buddy/tests/scenario_tests/unit_tests/test_comparison_analyzer.py -v
 
 # Run individual scenarios with CLI tool
 docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/run_scenario.py --list
 docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/run_scenario.py --scenario onboarding_simple_01 --evaluate
+```
+
+**Test Framework Migration Notes:**
+- **Status**: Gradual migration from unittest to pytest (in progress)
+- **Converted Files** (pure pytest style):
+  - `test_smoke.py` - 4 tests
+  - `test_google_drive_service.py` - 13 tests
+  - `test_configuration_registry.py` - 15 tests
+- **Remaining Files**: Still use `unittest.TestCase` but run perfectly with pytest
+- **Both runners work**: `pytest` (preferred) and `python meal_buddy/tests/run_tests.py` (legacy)
+- **New tests**: Write in pytest style (use `assert`, fixtures, no classes)
+
+**pytest Conversion Pattern** (for future reference):
+```python
+# OLD (unittest style)
+class TestMyFeature(unittest.TestCase):
+    def setUp(self):
+        self.data = {"key": "value"}
+
+    def test_something(self):
+        self.assertEqual(self.data["key"], "value")
+
+# NEW (pytest style)
+@pytest.fixture
+def test_data():
+    return {"key": "value"}
+
+def test_something(test_data):
+    assert test_data["key"] == "value"
 ```
 
 ## Configuration
