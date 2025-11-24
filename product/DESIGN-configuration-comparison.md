@@ -1,9 +1,13 @@
 # Configuration Comparison & Manual Review Framework
 ## Design Document
 
-**Status**: Draft
 **Created**: 2025-11-22
-**Combines**: Original Day 5 (Manual Review) + Day 10 (Model Comparison)
+**Part of**: Milestone 2 Testing Framework (Days 5 + 10 unified)
+**Framework Overview**: See [DESIGN-milestone-2-framework.md](DESIGN-milestone-2-framework.md) for complete testing framework
+**Implementation**: See [PLAN-milestone-2.md](PLAN-milestone-2.md) Days 5 and 10 for implementation steps
+**Implementation Status**: See [PLAN-milestone-2.md](PLAN-milestone-2.md) for current progress
+
+**Note**: This design unified the original Day 5 (Manual Review) and Day 10 (Model Comparison) into a single, more powerful framework for comparing ANY agent configuration parameters (models, temperatures, prompts, tools, etc.) through side-by-side human evaluation.
 
 ---
 

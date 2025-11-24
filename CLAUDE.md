@@ -241,6 +241,14 @@ This project follows a clear documentation taxonomy based on **purpose** rather 
 - Other documents should link to it, not duplicate it
 - If duplication is absolutely necessary, add a comment: `<!-- SOURCE: path/to/canonical.md -->`
 
+**Rule 6: Separate Design from Progress**
+- **DESIGN-*.md files are static** - describe HOW the system works (architecture, technical decisions)
+- **DESIGN-*.md should NEVER contain status/progress** - no "In Progress", "50% complete", checkmarks, etc.
+- **PLAN-*.md files track progress** - contain status, timelines, checkmarks, daily progress
+- **PROGRESS.md is the master status** - single source of truth for overall project status
+- If a DESIGN doc needs to reference status: link to PLAN or PROGRESS docs instead
+- Example: `**Status**: See [PLAN-milestone-2.md](PLAN-milestone-2.md) for current progress`
+
 ### Current Documentation Map
 
 | Purpose | Location | Naming |

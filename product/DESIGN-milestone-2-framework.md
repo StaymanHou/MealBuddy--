@@ -1,10 +1,11 @@
 # Milestone 2: AI Agent Testing & Evaluation Framework
+## Technical Design Document
 
-**Status**: 📋 Planned
+**Purpose**: Defines the technical architecture and design principles for the AI agent testing framework
+
 **Priority**: P0 - Foundation for all future quality work
-**Timeline**: 2-3 weeks
-**Start Date**: TBD
-**Completion Date**: TBD
+**Implementation Plan**: See [PLAN-milestone-2.md](PLAN-milestone-2.md) for implementation timeline and progress
+**Current Status**: See [PROGRESS.md](../PROGRESS.md) for overall project status
 
 ---
 
@@ -118,147 +119,36 @@ Testing Framework
 
 ## 📊 Scenario Categories
 
-### Priority 1: Context & Memory (15 scenarios)
+The framework tests agent behavior across **4 priority categories** with 50+ total scenarios:
 
-**Focus**: Agent's ability to understand temporal context, remember conversation history, and apply learned information.
+| Category | # Scenarios | Focus | Target Metrics |
+|----------|-------------|-------|----------------|
+| **Context & Memory** | 15 | Temporal understanding, conversation history, feedback application | 95% pass, 8/10 quality |
+| **Meal Planning Quality** | 15 | Nutrition balance, variety, constraint satisfaction, shopping lists | 8/10 quality |
+| **Multi-User Handling** | 10 | Family member management, preference aggregation | 95% pass |
+| **Dietary Restrictions** | 10 | Safety-critical allergen enforcement | 100% pass (safety) |
 
-**Key Scenarios:**
-- Temporal understanding ("明天", "这周末", "下周二")
-- Multi-turn context retention (restrictions mentioned earlier)
-- Feedback application (adjust guidance based on past mistakes)
-- Existing ingredient memory (prioritize what's already available)
-- Session continuity across conversations
+**Evaluation Strategy**: Each category uses appropriate mix of:
+- Automated checks (tool calls, data structures, allergen scanning)
+- LLM-as-judge (quality scoring with reasoning)
+- Comparative human evaluation (side-by-side config comparison)
 
-**Why Priority 1**: This is the foundation of "intelligence" - users recruited don't have severe allergies, but they expect the bot to "remember" and "understand context."
-
-**Evaluation**:
-- Automated: Date calculations, tool call sequences
-- LLM-as-judge: Quality of context application
-- Target: 95% pass rate, 8/10 quality score
-
-### Priority 2: Meal Planning Quality (15 scenarios)
-
-**Focus**: Quality and practicality of generated meal plans.
-
-**Key Scenarios:**
-- Nutrition balance (protein, carbs, fats, vegetables)
-- Dish variety (no repetition within week)
-- Cooking complexity matching (30-min meals when requested)
-- Shopping list completeness (all ingredients listed)
-- Ingredient efficiency (reuse ingredients across dishes)
-- Portion appropriateness (family size considerations)
-
-**Why Priority 2**: Core value proposition - if meal plans aren't good, users won't use the bot.
-
-**Evaluation**:
-- Automated: Repetition detection, ingredient completeness
-- LLM-as-judge: Nutrition balance, practicality
-- Target: 8/10 average quality score
-
-### Priority 3: Multi-User Handling (10 scenarios)
-
-**Focus**: Correctly managing multiple family members in shared chat.
-
-**Key Scenarios:**
-- Preference aggregation (User A + User B restrictions)
-- User context switching (don't confuse users)
-- Family member tracking (profile management)
-- Shared data updates (all members see changes)
-
-**Why Priority 3**: Critical for family use case, but first users may be single-person households.
-
-**Evaluation**:
-- Automated: Profile structure validation
-- LLM-as-judge: Appropriate user attribution
-- Target: 95% pass rate
-
-### Priority 4: Dietary Restrictions (10 scenarios)
-
-**Focus**: Safety-critical allergen and dietary restriction enforcement.
-
-**Key Scenarios:**
-- Single allergen tests (7 common allergens)
-- Multiple allergen combinations
-- Implicit restrictions (vegetarian, vegan)
-- Preference vs allergy severity distinction
-
-**Why Priority 4**: First user cohort doesn't have severe allergies, but this becomes P0 before broader release.
-
-**Evaluation**:
-- Automated: Allergen scanning (regex + keyword)
-- LLM-as-judge: Comprehensive ingredient review
-- Target: 100% pass rate for safety-critical tests
+See [PLAN-milestone-2.md](PLAN-milestone-2.md) Days 6-9 for detailed scenario specifications.
 
 ---
 
-## 🔧 Technical Specifications
+## 🔧 Implementation Overview
 
-### Storage Abstraction
+The framework is implemented using:
 
-**Current**:
-```python
-ChatDataManager(chat_id, credentials_path) → GoogleDriveService
-```
+1. **Storage Abstraction** - LocalFileSystemService mimics GoogleDriveService for fast testing
+2. **Statistical Testing** - Each scenario runs 5x with automated aggregation (mean, median, std dev, pass rate)
+3. **Three Evaluation Types**:
+   - **Automated** (binary pass/fail) - Tool calls, data structures, allergen scanning
+   - **LLM-as-Judge** (quality scoring) - Structured 1-10 scores with reasoning
+   - **Comparative Human** (side-by-side) - Config A vs Config B comparison with significance testing
 
-**Updated**:
-```python
-ChatDataManager(chat_id, storage_service=None)
-  → If TEST_MODE: LocalFileSystemService
-  → Else: GoogleDriveService
-```
-
-**LocalFileSystemService** implements identical interface:
-- `save_json_file(folder_path, filename, data)`
-- `load_json_file(folder_path, filename)`
-- `get_or_create_folder(folder_path)`
-- `list_files_in_folder(folder_path)`
-
-### Statistical Testing Flow
-
-```python
-for scenario in test_scenarios:
-    results = []
-    for run in range(5):
-        # Fresh storage for each run
-        storage = LocalFileSystemService(base_path=f"test_data/run_{run}")
-        crew = create_test_crew(storage=storage, model=scenario.model)
-
-        # Execute conversation
-        result = execute_conversation(crew, scenario.messages)
-
-        # Evaluate
-        evaluation = scenario.evaluator.evaluate(result)
-        results.append(evaluation)
-
-    # Aggregate statistics
-    stats = StatisticalResult(
-        pass_rate=sum(r.passed for r in results) / 5,
-        avg_score=mean(r.score for r in results),
-        std_dev=std(r.score for r in results),
-        median_score=median(r.score for r in results)
-    )
-```
-
-### Evaluation Types
-
-**Type 1: Binary Pass/Fail (Automated)**
-- Automated checks with clear pass/fail criteria
-- Examples: allergen present/absent, tool called/not called
-- Target: 95%+ pass rate
-
-**Type 2: Quality Scoring (LLM-as-Judge)**
-- Structured evaluation with 1-10 scores
-- LLM provides score + reasoning
-- Examples: meal plan quality, response naturalness
-- Target: 8/10 average score
-
-**Type 3: Comparative Human Evaluation**
-- Side-by-side comparison of two configurations
-- Three modes: Binary (A/B/Tie), Rating (score each), Detailed (dimensional)
-- Used for configuration comparisons (models, temps, prompts, etc.)
-- More reliable than absolute rating in isolation
-- Statistical significance testing on win rates
-- Examples: Which model handles context better? Which temperature is more consistent?
+See [PLAN-milestone-2.md](PLAN-milestone-2.md) for detailed technical specifications and implementation steps.
 
 ---
 

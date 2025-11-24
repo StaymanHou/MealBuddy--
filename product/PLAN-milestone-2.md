@@ -2,26 +2,18 @@
 
 **Milestone**: AI Agent Testing & Evaluation Framework
 **Duration**: 2-3 weeks (14-21 days)
-**Status**: 📋 In Progress (Days 1-5 Complete)
+**Status**: 📋 In Progress (Days 1-5 Complete - 50%)
 
 **Last Updated**: 2025-11-23
 
+**Technical Design**: See [DESIGN-milestone-2-framework.md](DESIGN-milestone-2-framework.md) for architecture and design principles
+**Configuration Framework**: See [DESIGN-configuration-comparison.md](DESIGN-configuration-comparison.md) for Day 5+10 unified design
+
 ---
 
-## 📝 Design Update (2025-11-22)
+## 📝 Implementation Approach
 
-**Original Day 5 (Manual Review) + Day 10 (Model Comparison) → Unified Configuration Comparison Framework**
-
-After completing Day 4, we revised the design to combine Day 5 and Day 10 into a more powerful unified system:
-
-**Key Changes:**
-- **Day 5**: Now "Configuration Comparison & Manual Review Framework" (replaces standalone Manual Review)
-- **Day 10**: Now "First Scenario Comparisons & Validation" (uses framework from Day 5)
-- **Rationale**: Human evaluation is more effective with side-by-side comparison rather than rating in isolation
-- **Broader Scope**: Compare ANY configuration parameters (models, temperatures, prompts, tools, etc.), not just models
-- **Design Document**: See `product/DESIGN-configuration-comparison.md` for complete design
-
-This unified approach provides higher value through comparative evaluation while maintaining the same overall timeline.
+This plan provides day-by-day implementation steps. Days 5 and 10 were unified into a single Configuration Comparison Framework (see [DESIGN-configuration-comparison.md](DESIGN-configuration-comparison.md) for design rationale).
 
 ---
 
