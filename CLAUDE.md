@@ -628,16 +628,11 @@ docker-compose up -d
 
 ## Performance Notes
 
-**Typical Response Times:**
-- Simple queries: ~5-10 seconds
-- Profile updates: ~8 seconds
-- Cooking instructions: ~10 seconds
-- Meal planning: ~3-5 minutes (long operation, consider immediate acknowledgment)
+For detailed performance metrics and response times, see [PROGRESS.md - Performance Metrics](PROGRESS.md#performance-metrics).
 
-**API Stability:**
-- Google Drive API: Stable and reliable
-- DeepSeek LLM: Consistent performance
-- Telegram Bot API: Stable
+**Quick Summary:**
+- Simple queries: ~5-10 seconds
+- Meal planning: ~3-5 minutes (long operation)
 
 ## License
 
