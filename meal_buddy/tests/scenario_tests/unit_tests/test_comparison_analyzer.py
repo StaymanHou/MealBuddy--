@@ -4,10 +4,11 @@ Unit tests for ComparisonAnalyzer.
 Tests statistical analysis, significance testing, and report generation.
 """
 
-import unittest
+import pytest
 import tempfile
 import os
 import json
+import shutil
 from pathlib import Path
 from unittest.mock import Mock, MagicMock, patch
 from datetime import datetime
@@ -40,157 +41,175 @@ StatisticalResult = _models.StatisticalResult
 ComparisonAnalyzer = _comparison_analyzer_module.ComparisonAnalyzer
 
 
-class TestComparisonAnalyzer(unittest.TestCase):
+def _create_judgment(
+    scenario_id: str,
+    config_a_id: str,
+    config_b_id: str,
+    winner: str,
+    confidence: str = "high"
+) -> ComparisonJudgment:
+    """Helper to create ComparisonJudgment."""
+    return ComparisonJudgment(
+        scenario_id=scenario_id,
+        config_a_id=config_a_id,
+        config_b_id=config_b_id,
+        winner=winner,
+        confidence=confidence,
+        reasoning=f"{winner} performed better",
+        judge_id="test-judge"
+    )
+
+
+@pytest.fixture
+def analyzer_setup():
+    """Set up test fixtures for ComparisonAnalyzer tests."""
+    # Create temporary directory for test data
+    test_dir = tempfile.mkdtemp()
+
+    # Create mock evaluator and runner
+    mock_evaluator = Mock()
+    mock_runner = Mock()
+
+    # Create analyzer
+    analyzer = ComparisonAnalyzer(
+        comparative_evaluator=mock_evaluator,
+        comparative_runner=mock_runner
+    )
+
+    yield test_dir, mock_evaluator, mock_runner, analyzer
+
+    # Cleanup: Remove temporary directory
+    shutil.rmtree(test_dir, ignore_errors=True)
+
+
+class TestComparisonAnalyzer:
     """Test cases for ComparisonAnalyzer."""
 
-    def setUp(self):
-        """Set up test fixtures."""
-        # Create temporary directory for test data
-        self.test_dir = tempfile.mkdtemp()
-
-        # Create mock evaluator and runner
-        self.mock_evaluator = Mock()
-        self.mock_runner = Mock()
-
-        # Create analyzer
-        self.analyzer = ComparisonAnalyzer(
-            comparative_evaluator=self.mock_evaluator,
-            comparative_runner=self.mock_runner
-        )
-
-    def tearDown(self):
-        """Clean up test fixtures."""
-        import shutil
-        shutil.rmtree(self.test_dir, ignore_errors=True)
-
-    def _create_judgment(
-        self,
-        scenario_id: str,
-        config_a_id: str,
-        config_b_id: str,
-        winner: str,
-        confidence: str = "high"
-    ) -> ComparisonJudgment:
-        """Helper to create ComparisonJudgment."""
-        return ComparisonJudgment(
-            scenario_id=scenario_id,
-            config_a_id=config_a_id,
-            config_b_id=config_b_id,
-            winner=winner,
-            confidence=confidence,
-            reasoning=f"{winner} performed better",
-            judge_id="test-judge"
-        )
-
-    def test_calculate_win_rates_simple(self):
+    def test_calculate_win_rates_simple(self, analyzer_setup):
         """Test calculating win rates with simple data."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         judgments = [
-            self._create_judgment("s1", "config-a", "config-b", "A"),
-            self._create_judgment("s2", "config-a", "config-b", "A"),
-            self._create_judgment("s3", "config-a", "config-b", "B"),
-            self._create_judgment("s4", "config-a", "config-b", "Tie"),
+            _create_judgment("s1", "config-a", "config-b", "A"),
+            _create_judgment("s2", "config-a", "config-b", "A"),
+            _create_judgment("s3", "config-a", "config-b", "B"),
+            _create_judgment("s4", "config-a", "config-b", "Tie"),
         ]
 
-        win_counts = self.analyzer._calculate_win_rates(
+        win_counts = analyzer._calculate_win_rates(
             judgments,
             "config-a",
             "config-b"
         )
 
-        self.assertEqual(win_counts["a"], 2)
-        self.assertEqual(win_counts["b"], 1)
-        self.assertEqual(win_counts["tie"], 1)
+        assert win_counts["a"] == 2
+        assert win_counts["b"] == 1
+        assert win_counts["tie"] == 1
 
-    def test_calculate_win_rates_all_ties(self):
+    def test_calculate_win_rates_all_ties(self, analyzer_setup):
         """Test win rate calculation when all judgments are ties."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         judgments = [
-            self._create_judgment("s1", "config-a", "config-b", "Tie"),
-            self._create_judgment("s2", "config-a", "config-b", "Tie"),
+            _create_judgment("s1", "config-a", "config-b", "Tie"),
+            _create_judgment("s2", "config-a", "config-b", "Tie"),
         ]
 
-        win_counts = self.analyzer._calculate_win_rates(
+        win_counts = analyzer._calculate_win_rates(
             judgments,
             "config-a",
             "config-b"
         )
 
-        self.assertEqual(win_counts["a"], 0)
-        self.assertEqual(win_counts["b"], 0)
-        self.assertEqual(win_counts["tie"], 2)
+        assert win_counts["a"] == 0
+        assert win_counts["b"] == 0
+        assert win_counts["tie"] == 2
 
-    def test_calculate_win_rates_one_sided(self):
+    def test_calculate_win_rates_one_sided(self, analyzer_setup):
         """Test win rate calculation with one-sided wins."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         judgments = [
-            self._create_judgment("s1", "config-a", "config-b", "A"),
-            self._create_judgment("s2", "config-a", "config-b", "A"),
-            self._create_judgment("s3", "config-a", "config-b", "A"),
+            _create_judgment("s1", "config-a", "config-b", "A"),
+            _create_judgment("s2", "config-a", "config-b", "A"),
+            _create_judgment("s3", "config-a", "config-b", "A"),
         ]
 
-        win_counts = self.analyzer._calculate_win_rates(
+        win_counts = analyzer._calculate_win_rates(
             judgments,
             "config-a",
             "config-b"
         )
 
-        self.assertEqual(win_counts["a"], 3)
-        self.assertEqual(win_counts["b"], 0)
-        self.assertEqual(win_counts["tie"], 0)
+        assert win_counts["a"] == 3
+        assert win_counts["b"] == 0
+        assert win_counts["tie"] == 0
 
-    def test_significance_test_all_ties(self):
+    def test_significance_test_all_ties(self, analyzer_setup):
         """Test significance testing when all judgments are ties."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         win_counts = {"a": 0, "b": 0, "tie": 10}
 
-        is_significant, p_value = self.analyzer._test_significance(
+        is_significant, p_value = analyzer._test_significance(
             win_counts,
             significance_level=0.05
         )
 
-        self.assertFalse(is_significant)
-        self.assertEqual(p_value, 1.0)
+        assert not is_significant
+        assert p_value == 1.0
 
-    def test_significance_test_balanced(self):
+    def test_significance_test_balanced(self, analyzer_setup):
         """Test significance testing with balanced wins."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         win_counts = {"a": 5, "b": 5, "tie": 0}
 
-        is_significant, p_value = self.analyzer._test_significance(
+        is_significant, p_value = analyzer._test_significance(
             win_counts,
             significance_level=0.05
         )
 
         # 5-5 split should not be significant
-        self.assertFalse(is_significant)
-        self.assertGreater(p_value, 0.05)
+        assert not is_significant
+        assert p_value > 0.05
 
-    def test_significance_test_one_sided_small_sample(self):
+    def test_significance_test_one_sided_small_sample(self, analyzer_setup):
         """Test significance with one-sided wins (small sample)."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         win_counts = {"a": 9, "b": 1, "tie": 0}
 
-        is_significant, p_value = self.analyzer._test_significance(
+        is_significant, p_value = analyzer._test_significance(
             win_counts,
             significance_level=0.05
         )
 
         # 9-1 split should be significant
-        self.assertTrue(is_significant)
-        self.assertLess(p_value, 0.05)
+        assert is_significant
+        assert p_value < 0.05
 
-    def test_significance_test_large_sample(self):
+    def test_significance_test_large_sample(self, analyzer_setup):
         """Test significance with large sample (uses normal approximation)."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         win_counts = {"a": 65, "b": 35, "tie": 0}
 
-        is_significant, p_value = self.analyzer._test_significance(
+        is_significant, p_value = analyzer._test_significance(
             win_counts,
             significance_level=0.05
         )
 
         # 65-35 split should be significant for n=100
-        self.assertTrue(is_significant)
-        self.assertLess(p_value, 0.05)
+        assert is_significant
+        assert p_value < 0.05
 
-    def test_binomial_test_exact(self):
+    def test_binomial_test_exact(self, analyzer_setup):
         """Test exact binomial test calculation."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         # Test case: 8 successes out of 10 trials, p=0.5
-        p_value = self.analyzer._binomial_test_exact(
+        p_value = analyzer._binomial_test_exact(
             successes=8,
             trials=10,
             p_null=0.5
@@ -198,26 +217,30 @@ class TestComparisonAnalyzer(unittest.TestCase):
 
         # P(X >= 8) + P(X <= 2) for two-tailed test
         # Should be relatively small
-        self.assertLess(p_value, 0.15)
-        self.assertGreater(p_value, 0.0)
+        assert p_value < 0.15
+        assert p_value > 0.0
 
-    def test_binomial_test_normal_approx(self):
+    def test_binomial_test_normal_approx(self, analyzer_setup):
         """Test binomial test with normal approximation."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         # Test case: 65 successes out of 100 trials, p=0.5
-        p_value = self.analyzer._binomial_test_normal_approx(
+        p_value = analyzer._binomial_test_normal_approx(
             successes=65,
             trials=100,
             p_null=0.5
         )
 
         # Should be statistically significant
-        self.assertLess(p_value, 0.05)
+        assert p_value < 0.05
 
-    def test_generate_recommendation_not_significant(self):
+    def test_generate_recommendation_not_significant(self, analyzer_setup):
         """Test recommendation when difference is not significant."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         win_counts = {"a": 5, "b": 5, "tie": 0}
 
-        recommended, reasoning = self.analyzer._generate_recommendation(
+        recommended, reasoning = analyzer._generate_recommendation(
             config_a_id="config-a",
             config_b_id="config-b",
             win_counts=win_counts,
@@ -225,15 +248,17 @@ class TestComparisonAnalyzer(unittest.TestCase):
             p_value=0.8
         )
 
-        self.assertEqual(recommended, "Neither")
-        self.assertIn("No statistically significant", reasoning)
-        self.assertIn("Either configuration is acceptable", reasoning)
+        assert recommended == "Neither"
+        assert "No statistically significant" in reasoning
+        assert "Either configuration is acceptable" in reasoning
 
-    def test_generate_recommendation_a_wins(self):
+    def test_generate_recommendation_a_wins(self, analyzer_setup):
         """Test recommendation when Config A wins significantly."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         win_counts = {"a": 8, "b": 2, "tie": 0}
 
-        recommended, reasoning = self.analyzer._generate_recommendation(
+        recommended, reasoning = analyzer._generate_recommendation(
             config_a_id="config-a",
             config_b_id="config-b",
             win_counts=win_counts,
@@ -241,16 +266,18 @@ class TestComparisonAnalyzer(unittest.TestCase):
             p_value=0.02
         )
 
-        self.assertEqual(recommended, "config-a")
-        self.assertIn("Configuration A", reasoning)
-        self.assertIn("significantly better", reasoning)
-        self.assertIn("8-2-0", reasoning)
+        assert recommended == "config-a"
+        assert "Configuration A" in reasoning
+        assert "significantly better" in reasoning
+        assert "8-2-0" in reasoning
 
-    def test_generate_recommendation_b_wins(self):
+    def test_generate_recommendation_b_wins(self, analyzer_setup):
         """Test recommendation when Config B wins significantly."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         win_counts = {"a": 2, "b": 8, "tie": 0}
 
-        recommended, reasoning = self.analyzer._generate_recommendation(
+        recommended, reasoning = analyzer._generate_recommendation(
             config_a_id="config-a",
             config_b_id="config-b",
             win_counts=win_counts,
@@ -258,26 +285,28 @@ class TestComparisonAnalyzer(unittest.TestCase):
             p_value=0.02
         )
 
-        self.assertEqual(recommended, "config-b")
-        self.assertIn("Configuration B", reasoning)
-        self.assertIn("significantly better", reasoning)
+        assert recommended == "config-b"
+        assert "Configuration B" in reasoning
+        assert "significantly better" in reasoning
 
-    def test_analyze_by_category(self):
+    def test_analyze_by_category(self, analyzer_setup):
         """Test category-level analysis."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         judgments = [
             # Onboarding scenarios: A wins
-            self._create_judgment("onboarding_01", "config-a", "config-b", "A"),
-            self._create_judgment("onboarding_02", "config-a", "config-b", "A"),
+            _create_judgment("onboarding_01", "config-a", "config-b", "A"),
+            _create_judgment("onboarding_02", "config-a", "config-b", "A"),
 
             # Recipe scenarios: B wins
-            self._create_judgment("recipe_01", "config-a", "config-b", "B"),
-            self._create_judgment("recipe_02", "config-a", "config-b", "B"),
+            _create_judgment("recipe_01", "config-a", "config-b", "B"),
+            _create_judgment("recipe_02", "config-a", "config-b", "B"),
 
             # Mixed
-            self._create_judgment("general_01", "config-a", "config-b", "Tie"),
+            _create_judgment("general_01", "config-a", "config-b", "Tie"),
         ]
 
-        category_analysis = self.analyzer._analyze_by_category(
+        category_analysis = analyzer._analyze_by_category(
             judgments,
             "config-a",
             "config-b",
@@ -285,27 +314,29 @@ class TestComparisonAnalyzer(unittest.TestCase):
         )
 
         # Should have 3 categories
-        self.assertEqual(len(category_analysis), 3)
-        self.assertIn("onboarding", category_analysis)
-        self.assertIn("recipe", category_analysis)
-        self.assertIn("general", category_analysis)
+        assert len(category_analysis) == 3
+        assert "onboarding" in category_analysis
+        assert "recipe" in category_analysis
+        assert "general" in category_analysis
 
         # Check onboarding stats
         onboarding = category_analysis["onboarding"]
-        self.assertEqual(onboarding["total_scenarios"], 2)
-        self.assertEqual(onboarding["wins_a"], 2)
-        self.assertEqual(onboarding["wins_b"], 0)
-        self.assertEqual(onboarding["win_rate_a"], 100.0)
+        assert onboarding["total_scenarios"] == 2
+        assert onboarding["wins_a"] == 2
+        assert onboarding["wins_b"] == 0
+        assert onboarding["win_rate_a"] == 100.0
 
         # Check recipe stats
         recipe = category_analysis["recipe"]
-        self.assertEqual(recipe["total_scenarios"], 2)
-        self.assertEqual(recipe["wins_a"], 0)
-        self.assertEqual(recipe["wins_b"], 2)
-        self.assertEqual(recipe["win_rate_b"], 100.0)
+        assert recipe["total_scenarios"] == 2
+        assert recipe["wins_a"] == 0
+        assert recipe["wins_b"] == 2
+        assert recipe["win_rate_b"] == 100.0
 
-    def test_analyze_evaluation_complete(self):
+    def test_analyze_evaluation_complete(self, analyzer_setup):
         """Test full analysis of completed evaluation."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         # Mock evaluation state
         eval_state = {
             "session_id": "test-session",
@@ -322,36 +353,38 @@ class TestComparisonAnalyzer(unittest.TestCase):
 
         # Mock judgments
         judgments = [
-            self._create_judgment("s1", "config-a", "config-b", "A"),
-            self._create_judgment("s2", "config-a", "config-b", "A"),
-            self._create_judgment("s3", "config-a", "config-b", "B"),
+            _create_judgment("s1", "config-a", "config-b", "A"),
+            _create_judgment("s2", "config-a", "config-b", "A"),
+            _create_judgment("s3", "config-a", "config-b", "B"),
         ]
 
         # Set up mocks
-        self.mock_evaluator._load_evaluation_state.return_value = eval_state
-        self.mock_evaluator._load_blind_session.return_value = blind_session
-        self.mock_evaluator.get_judgments.return_value = judgments
-        self.mock_runner.load_comparison_run.return_value = Mock(
+        mock_evaluator._load_evaluation_state.return_value = eval_state
+        mock_evaluator._load_blind_session.return_value = blind_session
+        mock_evaluator.get_judgments.return_value = judgments
+        mock_runner.load_comparison_run.return_value = Mock(
             results={"config-a": {}, "config-b": {}}
         )
 
         # Run analysis
-        report = self.analyzer.analyze_evaluation("test-session")
+        report = analyzer.analyze_evaluation("test-session")
 
         # Verify report
-        self.assertEqual(report.comparison_run_id, "test-run")
-        self.assertEqual(report.config_a_id, "config-a")
-        self.assertEqual(report.config_b_id, "config-b")
-        self.assertEqual(len(report.human_judgments), 3)
+        assert report.comparison_run_id == "test-run"
+        assert report.config_a_id == "config-a"
+        assert report.config_b_id == "config-b"
+        assert len(report.human_judgments) == 3
 
         # Win rates should be calculated correctly
         # 2 wins for A, 1 win for B, 0 ties
-        self.assertAlmostEqual(report.win_rate_a, 66.67, places=1)
-        self.assertAlmostEqual(report.win_rate_b, 33.33, places=1)
-        self.assertEqual(report.tie_rate, 0.0)
+        assert report.win_rate_a == pytest.approx(66.67, abs=0.1)
+        assert report.win_rate_b == pytest.approx(33.33, abs=0.1)
+        assert report.tie_rate == 0.0
 
-    def test_analyze_evaluation_not_complete(self):
+    def test_analyze_evaluation_not_complete(self, analyzer_setup):
         """Test analysis fails when evaluation not complete."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         eval_state = {
             "session_id": "test-session",
             "completed": False,
@@ -361,16 +394,18 @@ class TestComparisonAnalyzer(unittest.TestCase):
         blind_session = Mock()
         blind_session.scenario_ids = ["s1", "s2", "s3"]
 
-        self.mock_evaluator._load_evaluation_state.return_value = eval_state
-        self.mock_evaluator._load_blind_session.return_value = blind_session
+        mock_evaluator._load_evaluation_state.return_value = eval_state
+        mock_evaluator._load_blind_session.return_value = blind_session
 
-        with self.assertRaises(ValueError) as context:
-            self.analyzer.analyze_evaluation("test-session")
+        with pytest.raises(ValueError) as exc_info:
+            analyzer.analyze_evaluation("test-session")
 
-        self.assertIn("not complete", str(context.exception))
+        assert "not complete" in str(exc_info.value)
 
-    def test_save_report(self):
+    def test_save_report(self, analyzer_setup):
         """Test saving report to file."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         # Create a simple report
         report = ComparisonReport(
             comparison_run_id="test-run",
@@ -386,21 +421,23 @@ class TestComparisonAnalyzer(unittest.TestCase):
         )
 
         # Save to temp file
-        output_file = os.path.join(self.test_dir, "report.json")
-        self.analyzer.save_report(report, output_file)
+        output_file = os.path.join(test_dir, "report.json")
+        analyzer.save_report(report, output_file)
 
         # Verify file exists and can be loaded
-        self.assertTrue(os.path.exists(output_file))
+        assert os.path.exists(output_file)
 
         with open(output_file, 'r') as f:
             data = json.load(f)
 
-        self.assertEqual(data["comparison_run_id"], "test-run")
-        self.assertEqual(data["recommended_config"], "config-a")
-        self.assertAlmostEqual(data["win_rate_a"], 60.0)
+        assert data["comparison_run_id"] == "test-run"
+        assert data["recommended_config"] == "config-a"
+        assert data["win_rate_a"] == pytest.approx(60.0)
 
-    def test_generate_summary_text(self):
+    def test_generate_summary_text(self, analyzer_setup):
         """Test generating human-readable summary."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         report = ComparisonReport(
             comparison_run_id="test-run-123",
             config_a_id="prod-baseline",
@@ -414,82 +451,72 @@ class TestComparisonAnalyzer(unittest.TestCase):
             recommendation_reasoning="Config A significantly better"
         )
 
-        summary = self.analyzer.generate_summary_text(report)
+        summary = analyzer.generate_summary_text(report)
 
         # Verify key sections present
-        self.assertIn("CONFIGURATION COMPARISON REPORT", summary)
-        self.assertIn("test-run-123", summary)
-        self.assertIn("prod-baseline", summary)
-        self.assertIn("low-temp", summary)
-        self.assertIn("65.0%", summary)
-        self.assertIn("25.0%", summary)
-        self.assertIn("10.0%", summary)
-        self.assertIn("Yes", summary)  # Statistically significant
-        self.assertIn("0.0200", summary)  # P-value
-        self.assertIn("RECOMMENDATION", summary)
+        assert "CONFIGURATION COMPARISON REPORT" in summary
+        assert "test-run-123" in summary
+        assert "prod-baseline" in summary
+        assert "low-temp" in summary
+        assert "65.0%" in summary
+        assert "25.0%" in summary
+        assert "10.0%" in summary
+        assert "Yes" in summary  # Statistically significant
+        assert "0.0200" in summary  # P-value
+        assert "RECOMMENDATION" in summary
 
-    def test_standard_normal_cdf(self):
+    def test_standard_normal_cdf(self, analyzer_setup):
         """Test standard normal CDF calculation."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         # Test known values
         # P(Z <= 0) = 0.5
-        self.assertAlmostEqual(
-            self.analyzer._standard_normal_cdf(0.0),
-            0.5,
-            places=3
-        )
+        assert analyzer._standard_normal_cdf(0.0) == pytest.approx(0.5, abs=0.001)
 
         # P(Z <= 1.96) ≈ 0.975
-        self.assertAlmostEqual(
-            self.analyzer._standard_normal_cdf(1.96),
-            0.975,
-            places=2
-        )
+        assert analyzer._standard_normal_cdf(1.96) == pytest.approx(0.975, abs=0.01)
 
         # P(Z <= -1.96) ≈ 0.025
-        self.assertAlmostEqual(
-            self.analyzer._standard_normal_cdf(-1.96),
-            0.025,
-            places=2
-        )
+        assert analyzer._standard_normal_cdf(-1.96) == pytest.approx(0.025, abs=0.01)
 
-    def test_edge_case_empty_judgments(self):
+    def test_edge_case_empty_judgments(self, analyzer_setup):
         """Test handling of empty judgment list."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         win_counts = {"a": 0, "b": 0, "tie": 0}
 
         # Should handle gracefully
-        is_significant, p_value = self.analyzer._test_significance(
+        is_significant, p_value = analyzer._test_significance(
             win_counts,
             significance_level=0.05
         )
 
-        self.assertFalse(is_significant)
-        self.assertEqual(p_value, 1.0)
+        assert not is_significant
+        assert p_value == 1.0
 
-    def test_edge_case_single_judgment(self):
+    def test_edge_case_single_judgment(self, analyzer_setup):
         """Test handling of single judgment."""
+        test_dir, mock_evaluator, mock_runner, analyzer = analyzer_setup
+
         judgments = [
-            self._create_judgment("s1", "config-a", "config-b", "A")
+            _create_judgment("s1", "config-a", "config-b", "A")
         ]
 
-        win_counts = self.analyzer._calculate_win_rates(
+        win_counts = analyzer._calculate_win_rates(
             judgments,
             "config-a",
             "config-b"
         )
 
-        self.assertEqual(win_counts["a"], 1)
-        self.assertEqual(win_counts["b"], 0)
-        self.assertEqual(win_counts["tie"], 0)
+        assert win_counts["a"] == 1
+        assert win_counts["b"] == 0
+        assert win_counts["tie"] == 0
 
         # Single judgment should not be significant
-        is_significant, p_value = self.analyzer._test_significance(
+        is_significant, p_value = analyzer._test_significance(
             win_counts,
             significance_level=0.05
         )
 
         # 1 vs 0 with n=1 should not reach significance
-        self.assertFalse(is_significant)
-
-
-if __name__ == '__main__':
-    unittest.main()
+        assert not is_significant
