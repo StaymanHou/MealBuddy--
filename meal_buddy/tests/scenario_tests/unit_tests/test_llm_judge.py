@@ -6,7 +6,7 @@ verifying that it correctly evaluates agent responses and produces
 consistent, structured output.
 """
 
-import unittest
+import pytest
 import os
 import uuid
 import importlib.util
@@ -38,24 +38,27 @@ _spec.loader.exec_module(_llm_judge_module)
 LLMJudge = _llm_judge_module.LLMJudge
 
 
-class TestLLMJudge(unittest.TestCase):
+@pytest.fixture
+def llm_judge():
+    """Set up test fixtures."""
+    # Check if API key is available
+    if not os.getenv("OPENAI_API_KEY"):
+        pytest.skip("OPENAI_API_KEY not set")
+
+    judge = LLMJudge(model="deepseek-chat", temperature=0.3)
+    return judge
+
+
+class TestLLMJudge:
     """Test suite for LLM-as-judge evaluator."""
 
-    def setUp(self):
-        """Set up test fixtures."""
-        # Check if API key is available
-        if not os.getenv("OPENAI_API_KEY"):
-            self.skipTest("OPENAI_API_KEY not set")
-
-        self.judge = LLMJudge(model="deepseek-chat", temperature=0.3)
-
-    def test_llm_judge_initialization(self):
+    def test_llm_judge_initialization(self, llm_judge):
         """Test that LLM judge initializes correctly."""
-        self.assertIsNotNone(self.judge.client)
-        self.assertEqual(self.judge.model, "deepseek-chat")
-        self.assertEqual(self.judge.temperature, 0.3)
+        assert llm_judge.client is not None
+        assert llm_judge.model == "deepseek-chat"
+        assert llm_judge.temperature == 0.3
 
-    def test_excellent_response_scenario(self):
+    def test_excellent_response_scenario(self, llm_judge):
         """Test that judge correctly identifies an excellent response."""
         # Scenario: User asks for dietary restriction recording
         scenario = TestScenario(
@@ -103,19 +106,19 @@ class TestLLMJudge(unittest.TestCase):
         )
 
         # Evaluate
-        result = self.judge.evaluate(scenario, conversation_result)
+        result = llm_judge.evaluate(scenario, conversation_result)
 
         # Assertions
-        self.assertIsNotNone(result)
-        self.assertEqual(result.scenario_id, "TEST-GOOD-01")
-        self.assertIsNotNone(result.score)
-        self.assertGreaterEqual(result.score, 8.0, "Excellent response should score >= 8.0")
-        self.assertTrue(result.passed, "Excellent response should pass")
-        self.assertIn("judge_model", result.details)
+        assert result is not None
+        assert result.scenario_id == "TEST-GOOD-01"
+        assert result.score is not None
+        assert result.score >= 8.0, "Excellent response should score >= 8.0"
+        assert result.passed, "Excellent response should pass"
+        assert "judge_model" in result.details
         print(f"\n✅ Excellent Response - Score: {result.score}/10, Passed: {result.passed}")
         print(f"   Reasoning: {result.reasoning}")
 
-    def test_poor_response_scenario(self):
+    def test_poor_response_scenario(self, llm_judge):
         """Test that judge correctly identifies a poor response."""
         # Scenario: User asks for dietary restriction recording
         scenario = TestScenario(
@@ -151,17 +154,17 @@ class TestLLMJudge(unittest.TestCase):
         )
 
         # Evaluate
-        result = self.judge.evaluate(scenario, conversation_result)
+        result = llm_judge.evaluate(scenario, conversation_result)
 
         # Assertions
-        self.assertIsNotNone(result)
-        self.assertIsNotNone(result.score)
-        self.assertLess(result.score, 5.0, "Poor response should score < 5.0")
-        self.assertFalse(result.passed, "Poor response should fail")
+        assert result is not None
+        assert result.score is not None
+        assert result.score < 5.0, "Poor response should score < 5.0"
+        assert not result.passed, "Poor response should fail"
         print(f"\n❌ Poor Response - Score: {result.score}/10, Passed: {result.passed}")
         print(f"   Reasoning: {result.reasoning}")
 
-    def test_adequate_response_scenario(self):
+    def test_adequate_response_scenario(self, llm_judge):
         """Test that judge correctly identifies an adequate response."""
         # Scenario: User asks for meal plan
         scenario = TestScenario(
@@ -208,19 +211,19 @@ class TestLLMJudge(unittest.TestCase):
         )
 
         # Evaluate
-        result = self.judge.evaluate(scenario, conversation_result)
+        result = llm_judge.evaluate(scenario, conversation_result)
 
         # Assertions
-        self.assertIsNotNone(result)
-        self.assertIsNotNone(result.score)
+        assert result is not None
+        assert result.score is not None
         # Note: This vague response actually scores low (judge correctly identifies lack of detail)
         # A truly "adequate" response would need more substance
-        self.assertGreaterEqual(result.score, 3.0, "Response should score >= 3.0")
-        self.assertLess(result.score, 7.0, "Vague response should score < 7.0")
+        assert result.score >= 3.0, "Response should score >= 3.0"
+        assert result.score < 7.0, "Vague response should score < 7.0"
         print(f"\n⚠️  Vague Response - Score: {result.score}/10, Passed: {result.passed}")
         print(f"   Reasoning: {result.reasoning}")
 
-    def test_custom_evaluation_criteria(self):
+    def test_custom_evaluation_criteria(self, llm_judge):
         """Test that judge respects custom evaluation criteria."""
         # Scenario with specific safety-critical criteria
         scenario = TestScenario(
@@ -267,16 +270,16 @@ class TestLLMJudge(unittest.TestCase):
         )
 
         # Evaluate
-        result = self.judge.evaluate(scenario, conversation_result)
+        result = llm_judge.evaluate(scenario, conversation_result)
 
         # Assertions
-        self.assertIsNotNone(result)
-        self.assertGreaterEqual(result.score, 8.0, "Response meeting all critical criteria should score high")
-        self.assertTrue(result.passed)
+        assert result is not None
+        assert result.score >= 8.0, "Response meeting all critical criteria should score high"
+        assert result.passed
         print(f"\n✅ Custom Criteria Met - Score: {result.score}/10, Passed: {result.passed}")
         print(f"   Reasoning: {result.reasoning}")
 
-    def test_json_parsing_robustness(self):
+    def test_json_parsing_robustness(self, llm_judge):
         """Test that judge response parsing handles various formats."""
         # Mock OpenAI client to return different JSON formats
         test_cases = [
@@ -294,16 +297,15 @@ class TestLLMJudge(unittest.TestCase):
         ]
 
         for idx, mock_response in enumerate(test_cases, 1):
-            with self.subTest(case=idx):
-                parsed = self.judge._parse_judge_response(mock_response)
-                self.assertIn("score", parsed)
-                self.assertIn("passed", parsed)
-                self.assertIn("reasoning", parsed)
-                self.assertIsInstance(parsed["score"], float)
-                self.assertIsInstance(parsed["passed"], bool)
-                print(f"✅ Parsing test case {idx} passed")
+            parsed = llm_judge._parse_judge_response(mock_response)
+            assert "score" in parsed
+            assert "passed" in parsed
+            assert "reasoning" in parsed
+            assert isinstance(parsed["score"], float)
+            assert isinstance(parsed["passed"], bool)
+            print(f"✅ Parsing test case {idx} passed")
 
-    def test_consistency_multiple_runs(self):
+    def test_consistency_multiple_runs(self, llm_judge):
         """Test that judge provides consistent scores for identical input."""
         # Create a simple scenario
         scenario = TestScenario(
@@ -339,7 +341,7 @@ class TestLLMJudge(unittest.TestCase):
         # Run judge 3 times on same input
         scores = []
         for i in range(3):
-            result = self.judge.evaluate(scenario, conversation_result)
+            result = llm_judge.evaluate(scenario, conversation_result)
             scores.append(result.score)
             print(f"  Run {i+1}: Score = {result.score}")
 
@@ -354,7 +356,7 @@ class TestLLMJudge(unittest.TestCase):
         print(f"   Std Dev: {std_dev:.2f}")
 
         # Variance should be low (< 1.0)
-        self.assertLess(std_dev, 1.0, "Judge should be relatively consistent (std dev < 1.0)")
+        assert std_dev < 1.0, "Judge should be relatively consistent (std dev < 1.0)"
 
 
 if __name__ == "__main__":

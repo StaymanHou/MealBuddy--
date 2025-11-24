@@ -2,7 +2,7 @@
 Unit tests for integration test models.
 """
 
-import unittest
+import pytest
 from datetime import datetime
 
 from ..models import (
@@ -18,7 +18,7 @@ from ..models import (
 )
 
 
-class TestModels(unittest.TestCase):
+class TestModels:
     """Test cases for data models."""
 
     def test_conversation_turn_creation(self):
@@ -29,9 +29,9 @@ class TestModels(unittest.TestCase):
             expected_outcomes=["Agent should greet the user"]
         )
 
-        self.assertEqual(turn.user_message, "Hello")
-        self.assertEqual(len(turn.expected_actions), 1)
-        self.assertEqual(turn.user_id, "user_001")
+        assert turn.user_message == "Hello"
+        assert len(turn.expected_actions) == 1
+        assert turn.user_id == "user_001"
 
     def test_test_scenario_creation(self):
         """Test creating a TestScenario."""
@@ -46,14 +46,14 @@ class TestModels(unittest.TestCase):
             evaluator_type=EvaluatorType.LLM_JUDGE
         )
 
-        self.assertEqual(scenario.scenario_id, "SC-TEST-01")
-        self.assertEqual(len(scenario.conversation), 1)
-        self.assertIsNotNone(scenario.model_config)
-        self.assertEqual(scenario.model_config["model"], "deepseek-chat")
+        assert scenario.scenario_id == "SC-TEST-01"
+        assert len(scenario.conversation) == 1
+        assert scenario.model_config is not None
+        assert scenario.model_config["model"] == "deepseek-chat"
 
     def test_test_scenario_validation(self):
         """Test TestScenario validation."""
-        with self.assertRaises(ValueError):
+        with pytest.raises(ValueError):
             # Empty scenario_id
             TestScenario(
                 scenario_id="",
@@ -64,7 +64,7 @@ class TestModels(unittest.TestCase):
                 evaluator_type=EvaluatorType.LLM_JUDGE
             )
 
-        with self.assertRaises(ValueError):
+        with pytest.raises(ValueError):
             # Empty conversation
             TestScenario(
                 scenario_id="SC-001",
@@ -88,10 +88,10 @@ class TestModels(unittest.TestCase):
             success=True
         )
 
-        self.assertEqual(result.scenario_id, "SC-001")
-        self.assertEqual(result.run_id, 1)
-        self.assertTrue(result.success)
-        self.assertIsNone(result.error_message)
+        assert result.scenario_id == "SC-001"
+        assert result.run_id == 1
+        assert result.success
+        assert result.error_message is None
 
     def test_evaluation_result_creation(self):
         """Test creating an EvaluationResult."""
@@ -105,8 +105,8 @@ class TestModels(unittest.TestCase):
             evaluation_time_seconds=0.5
         )
 
-        self.assertTrue(eval_result.passed)
-        self.assertEqual(eval_result.score, 8.5)
+        assert eval_result.passed
+        assert eval_result.score == 8.5
 
     def test_run_result_properties(self):
         """Test RunResult computed properties."""
@@ -137,9 +137,9 @@ class TestModels(unittest.TestCase):
             evaluation_result=evaluation_result
         )
 
-        self.assertTrue(run_result.passed)
-        self.assertEqual(run_result.score, 9.0)
-        self.assertEqual(run_result.total_time_seconds, 2.5)
+        assert run_result.passed
+        assert run_result.score == 9.0
+        assert run_result.total_time_seconds == 2.5
 
     def test_run_result_failed(self):
         """Test RunResult when conversation fails."""
@@ -170,7 +170,7 @@ class TestModels(unittest.TestCase):
             evaluation_result=evaluation_result
         )
 
-        self.assertFalse(run_result.passed)
+        assert not run_result.passed
 
     def test_statistical_result_binary_test(self):
         """Test StatisticalResult for binary (pass/fail) tests."""
@@ -212,8 +212,8 @@ class TestModels(unittest.TestCase):
             individual_results=individual_results
         )
 
-        self.assertEqual(stat_result.pass_rate, 0.8)  # 4/5
-        self.assertIsNone(stat_result.avg_score)  # No scores for binary test
+        assert stat_result.pass_rate == 0.8  # 4/5
+        assert stat_result.avg_score is None  # No scores for binary test
 
     def test_statistical_result_quality_test(self):
         """Test StatisticalResult for quality tests with scores."""
@@ -257,11 +257,11 @@ class TestModels(unittest.TestCase):
             individual_results=individual_results
         )
 
-        self.assertEqual(stat_result.pass_rate, 1.0)  # All passed
-        self.assertAlmostEqual(stat_result.avg_score, 8.4, places=1)  # (8+9+7+8.5+9.5)/5
-        self.assertEqual(stat_result.min_score, 7.0)
-        self.assertEqual(stat_result.max_score, 9.5)
-        self.assertIsNotNone(stat_result.std_dev)
+        assert stat_result.pass_rate == 1.0  # All passed
+        assert stat_result.avg_score == pytest.approx(8.4, abs=0.1)  # (8+9+7+8.5+9.5)/5
+        assert stat_result.min_score == 7.0
+        assert stat_result.max_score == 9.5
+        assert stat_result.std_dev is not None
 
     def test_statistical_result_meets_threshold(self):
         """Test meets_threshold method."""
@@ -306,10 +306,10 @@ class TestModels(unittest.TestCase):
         )
 
         # Should pass threshold: 100% pass rate and avg score 8.3 > 8.0
-        self.assertTrue(stat_result.meets_threshold(pass_threshold=0.95, score_threshold=8.0))
+        assert stat_result.meets_threshold(pass_threshold=0.95, score_threshold=8.0)
 
         # Should fail threshold with higher score requirement
-        self.assertFalse(stat_result.meets_threshold(pass_threshold=0.95, score_threshold=9.0))
+        assert not stat_result.meets_threshold(pass_threshold=0.95, score_threshold=9.0)
 
     def test_statistical_result_to_dict(self):
         """Test to_dict method."""
@@ -350,11 +350,11 @@ class TestModels(unittest.TestCase):
 
         result_dict = stat_result.to_dict()
 
-        self.assertIn("scenario_id", result_dict)
-        self.assertIn("pass_rate", result_dict)
-        self.assertIn("avg_score", result_dict)
-        self.assertEqual(result_dict["passed_runs"], 1)
-        self.assertEqual(result_dict["failed_runs"], 0)
+        assert "scenario_id" in result_dict
+        assert "pass_rate" in result_dict
+        assert "avg_score" in result_dict
+        assert result_dict["passed_runs"] == 1
+        assert result_dict["failed_runs"] == 0
 
     def test_test_suite_result(self):
         """Test TestSuiteResult aggregation."""
@@ -404,13 +404,10 @@ class TestModels(unittest.TestCase):
             scenario_results=scenario_results
         )
 
-        self.assertEqual(suite_result.total_scenarios, 2)
-        self.assertEqual(suite_result.total_runs, 2)
+        assert suite_result.total_scenarios == 2
+        assert suite_result.total_runs == 2
 
         summary = suite_result.get_summary()
-        self.assertEqual(summary["total_scenarios"], 2)
-        self.assertEqual(summary["overall_pass_rate"], 1.0)
+        assert summary["total_scenarios"] == 2
+        assert summary["overall_pass_rate"] == 1.0
 
-
-if __name__ == '__main__':
-    unittest.main()
