@@ -2,7 +2,7 @@
 Unit tests for MealBuddy Tools.
 """
 
-import unittest
+import pytest
 from unittest.mock import Mock, patch
 import json
 from meal_buddy.tools.mealbuddy_tools import (
@@ -15,7 +15,7 @@ from meal_buddy.tools.mealbuddy_tools import (
 )
 
 
-class TestMealBuddyTools(unittest.TestCase):
+class TestMealBuddyTools:
     """Test cases for MealBuddy CrewAI tools."""
 
     @patch('meal_buddy.tools.mealbuddy_tools.ChatDataManager')
@@ -38,10 +38,10 @@ class TestMealBuddyTools(unittest.TestCase):
         result = get_family_profile.run(chat_id="test_123")
 
         # Should return JSON string
-        self.assertIsInstance(result, str)
+        assert isinstance(result, str)
         data = json.loads(result)
-        self.assertEqual(data['chat_id'], 'test_123')
-        self.assertIn('user_1', data['family_members'])
+        assert data['chat_id'] == 'test_123'
+        assert 'user_1' in data['family_members']
 
     @patch('meal_buddy.tools.mealbuddy_tools.ChatDataManager')
     def test_get_family_profile_error(self, mock_manager_class):
@@ -53,9 +53,9 @@ class TestMealBuddyTools(unittest.TestCase):
         result = get_family_profile.run(chat_id="test_123")
 
         # Should return error JSON
-        self.assertIsInstance(result, str)
+        assert isinstance(result, str)
         data = json.loads(result)
-        self.assertIn('error', data)
+        assert 'error' in data
 
     @patch('meal_buddy.tools.mealbuddy_tools.ChatDataManager')
     def test_update_family_profile_success(self, mock_manager_class):
@@ -77,8 +77,8 @@ class TestMealBuddyTools(unittest.TestCase):
         result = update_family_profile.run(chat_id="test_123", updates=updates)
 
         # Should return success message
-        self.assertIn('✅', result)
-        self.assertIn('成功', result)
+        assert '✅' in result
+        assert '成功' in result
 
     @patch('meal_buddy.tools.mealbuddy_tools.ChatDataManager')
     def test_update_family_profile_invalid_json(self, mock_manager_class):
@@ -92,8 +92,8 @@ class TestMealBuddyTools(unittest.TestCase):
         )
 
         # Should return error message
-        self.assertIn('❌', result)
-        self.assertIn('Invalid JSON', result)
+        assert '❌' in result
+        assert 'Invalid JSON' in result
 
     @patch('meal_buddy.tools.mealbuddy_tools.ChatDataManager')
     def test_get_meal_plan_current_week(self, mock_manager_class):
@@ -112,9 +112,9 @@ class TestMealBuddyTools(unittest.TestCase):
         result = get_meal_plan.run(chat_id="test_123")
 
         # Should return meal plan JSON
-        self.assertIsInstance(result, str)
+        assert isinstance(result, str)
         data = json.loads(result)
-        self.assertEqual(data['week_start'], '2025-11-04')
+        assert data['week_start'] == '2025-11-04'
 
     @patch('meal_buddy.tools.mealbuddy_tools.ChatDataManager')
     def test_get_meal_plan_no_plan(self, mock_manager_class):
@@ -128,9 +128,9 @@ class TestMealBuddyTools(unittest.TestCase):
         result = get_meal_plan.run(chat_id="test_123")
 
         # Should return message about no plan
-        self.assertIsInstance(result, str)
+        assert isinstance(result, str)
         data = json.loads(result)
-        self.assertIn('message', data)
+        assert 'message' in data
 
     @patch('meal_buddy.tools.mealbuddy_tools.ChatDataManager')
     def test_get_meal_plan_specific_week(self, mock_manager_class):
@@ -153,9 +153,9 @@ class TestMealBuddyTools(unittest.TestCase):
         result = get_meal_plan.run(chat_id="test_123", week_start="2025-10-28")
 
         # Should return the specific week's plan
-        self.assertIsInstance(result, str)
+        assert isinstance(result, str)
         data = json.loads(result)
-        self.assertEqual(data['week_start'], '2025-10-28')
+        assert data['week_start'] == '2025-10-28'
 
     @patch('meal_buddy.tools.mealbuddy_tools.ChatDataManager')
     def test_create_weekly_meal_plan_success(self, mock_manager_class):
@@ -182,8 +182,8 @@ class TestMealBuddyTools(unittest.TestCase):
         )
 
         # Should return success message
-        self.assertIn('✅', result)
-        self.assertIn('2025-11-04', result)
+        assert '✅' in result
+        assert '2025-11-04' in result
 
     @patch('meal_buddy.tools.mealbuddy_tools.ChatDataManager')
     def test_create_weekly_meal_plan_invalid_json(self, mock_manager_class):
@@ -199,8 +199,8 @@ class TestMealBuddyTools(unittest.TestCase):
         )
 
         # Should return error message
-        self.assertIn('❌', result)
-        self.assertIn('Invalid JSON', result)
+        assert '❌' in result
+        assert 'Invalid JSON' in result
 
     @patch('meal_buddy.tools.mealbuddy_tools.ChatDataManager')
     def test_get_cooking_instructions_with_history(self, mock_manager_class):
@@ -229,11 +229,11 @@ class TestMealBuddyTools(unittest.TestCase):
         )
 
         # Should return JSON with history
-        self.assertIsInstance(result, str)
+        assert isinstance(result, str)
         data = json.loads(result)
-        self.assertEqual(data['dish'], 'Test Dish')
-        self.assertEqual(len(data['family_history']), 1)
-        self.assertEqual(len(data['optimization_notes']), 1)
+        assert data['dish'] == 'Test Dish'
+        assert len(data['family_history']) == 1
+        assert len(data['optimization_notes']) == 1
 
     @patch('meal_buddy.tools.mealbuddy_tools.ChatDataManager')
     def test_get_cooking_instructions_no_history(self, mock_manager_class):
@@ -249,11 +249,11 @@ class TestMealBuddyTools(unittest.TestCase):
         )
 
         # Should return JSON with empty history
-        self.assertIsInstance(result, str)
+        assert isinstance(result, str)
         data = json.loads(result)
-        self.assertEqual(data['dish'], 'New Dish')
-        self.assertEqual(len(data['family_history']), 0)
-        self.assertEqual(len(data['optimization_notes']), 0)
+        assert data['dish'] == 'New Dish'
+        assert len(data['family_history']) == 0
+        assert len(data['optimization_notes']) == 0
 
     @patch('meal_buddy.tools.mealbuddy_tools.ChatDataManager')
     def test_save_feedback_success(self, mock_manager_class):
@@ -273,8 +273,8 @@ class TestMealBuddyTools(unittest.TestCase):
         )
 
         # Should return success message
-        self.assertIn('✅', result)
-        self.assertIn('已记录', result)
+        assert '✅' in result
+        assert '已记录' in result
 
     @patch('meal_buddy.tools.mealbuddy_tools.ChatDataManager')
     def test_save_feedback_with_pattern_detection(self, mock_manager_class):
@@ -294,7 +294,7 @@ class TestMealBuddyTools(unittest.TestCase):
         )
 
         # Should create optimization note
-        self.assertIn('✅', result)
+        assert '✅' in result
         # Verify add_optimization_note was called
         mock_manager.add_optimization_note.assert_called()
 
@@ -315,7 +315,7 @@ class TestMealBuddyTools(unittest.TestCase):
         )
 
         # Should still succeed (rating normalized to 0)
-        self.assertIn('✅', result)
+        assert '✅' in result
 
     @patch('meal_buddy.tools.mealbuddy_tools.ChatDataManager')
     def test_save_feedback_failure(self, mock_manager_class):
@@ -333,9 +333,6 @@ class TestMealBuddyTools(unittest.TestCase):
         )
 
         # Should return error message
-        self.assertIn('❌', result)
-        self.assertIn('失败', result)
+        assert '❌' in result
+        assert '失败' in result
 
-
-if __name__ == '__main__':
-    unittest.main()
