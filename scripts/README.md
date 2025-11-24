@@ -2,7 +2,7 @@
 
 This directory contains setup and verification scripts for the MealBuddy project.
 
-**For complete setup instructions**, see [CLAUDE.md - Setup Instructions](../CLAUDE.md#setup) in the project root.
+**For complete setup instructions**, see [README.md - Setup Instructions](../README.md#-setup-instructions) in the project root.
 
 ## Setup Scripts
 

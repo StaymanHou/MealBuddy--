@@ -17,40 +17,77 @@
 - 📝 **Continuous Learning** - Learn from feedback and optimize suggestions over time
 - 👥 **Multi-User Support** - Support multiple family members sharing the same chat
 
-## 🚀 Quick Start
-
-For complete setup instructions, see **[CLAUDE.md - Setup Instructions](CLAUDE.md#setup)**.
+## 🚀 Setup Instructions
 
 ### Prerequisites
 
-- Docker and Docker Compose
-- Telegram Bot Token (from [@BotFather](https://t.me/botfather))
-- DeepSeek API Key (from [DeepSeek Platform](https://platform.deepseek.com))
-- Google Cloud Project with Drive API enabled
+- Docker and Docker Compose installed
+- Telegram account
+- DeepSeek API key (or other OpenAI-compatible LLM provider)
+- Google Cloud Project with Drive API enabled (for data storage)
 
-### Running the Bot
+### 1. Get a Telegram Bot Token
 
+Create a bot via [@BotFather](https://t.me/botfather) and copy the token.
+
+### 2. Get DeepSeek API Key
+
+Get your API key from [DeepSeek Platform](https://platform.deepseek.com).
+
+### 3. Set Up Google Drive API
+
+**Authentication Method**: OAuth 2.0 (works with personal Google Drive)
+
+See detailed instructions in: `credentials/README.md`
+
+**Quick setup:**
 ```bash
-# 1. Clone the repository
-git clone <repository-url>
-cd MealBuddy
-
-# 2. Configure environment
-cp .env.example .env
-# Edit .env with your credentials
-
-# 3. Set up Google Drive OAuth
+# 1. Download OAuth credentials from Google Cloud Console
+# 2. Save as credentials/credentials.json
+# 3. Run setup script
 docker-compose exec crewai-app python scripts/setup_oauth.py
 
-# 4. Build and start
-docker-compose build
-docker-compose up -d
-
-# 5. Run the bot
-docker-compose exec crewai-app python -m meal_buddy.src.meal_buddy.telegram_bot
+# 4. Test connection
+docker-compose exec crewai-app python scripts/test_google_drive.py
 ```
 
-For complete setup instructions, see **[CLAUDE.md](CLAUDE.md)**.
+### 4. Configure Environment
+
+```bash
+# Copy the example environment file
+cp .env.example .env
+
+# Edit .env with your credentials
+nano .env
+```
+
+Key environment variables:
+```bash
+OPENAI_API_KEY=<deepseek_api_key>
+TELEGRAM_BOT_TOKEN=<telegram_bot_token>
+GOOGLE_DRIVE_CREDENTIALS_PATH=credentials/token.json
+GOOGLE_DRIVE_FOLDER_NAME=<your_drive_folder_path>
+```
+
+See `.env.example` for all available options.
+
+### 5. Build and Run
+
+```bash
+# Build the Docker image
+docker-compose build
+
+# Start the container
+docker-compose up -d
+
+# Start the bot manually
+docker-compose exec crewai-app python -m meal_buddy.src.meal_buddy.telegram_bot
+
+# View logs
+docker-compose logs -f crewai-app
+```
+
+For developer documentation and advanced configuration, see **[CLAUDE.md](CLAUDE.md)**.
 
 ## 🏗️ Architecture
 
@@ -75,7 +112,7 @@ For detailed architecture documentation, see **[product/DESIGN-architecture.md](
 
 | Document | Description |
 |----------|-------------|
-| [CLAUDE.md](CLAUDE.md) | **Comprehensive setup guide** and master documentation |
+| [CLAUDE.md](CLAUDE.md) | **Developer Guide** - comprehensive developer documentation |
 | [PROGRESS.md](PROGRESS.md) | Development history and current status |
 | [product/GUIDE-requirements.md](product/GUIDE-requirements.md) | Product requirements and use cases |
 | [product/DESIGN-architecture.md](product/DESIGN-architecture.md) | System architecture and data models |
@@ -105,19 +142,58 @@ docker-compose exec crewai-app python scripts/test_deepseek.py
 docker-compose exec crewai-app python scripts/test_crew.py
 ```
 
-## 📝 Example Interaction
+## 📝 Usage & Examples
 
+### Basic Commands
+
+- `/start` - Initialize your family's profile with 饭小宝
+- `/help` - Get help information about available features
+- Any text message - Natural conversation with 饭小宝
+
+### Example Interactions
+
+**Initial Setup:**
 ```
 User: /start
 Bot: 👋 你好！我是饭小宝 (MealBuddy)，你的家庭饮食管理助手。
      让我先了解一下你们家的情况吧！你们家平时一天吃几餐？
 
+User: 一天三餐，早餐和午餐会一起准备
+Bot: 好的，记住了。你们主要是自己做饭还是点外卖呢？
+```
+
+**Recording Preferences:**
+```
 User: 我不吃花生，对海鲜过敏
 Bot: 明白了，我已经记录了你的饮食禁忌。以后规划食谱时会避开这些食材。
 
-User: 帮我规划这周的食谱吧
+User: 我老婆不喜欢吃香菜
+Bot: 好的，也记下了。你们家现在有两位成员的偏好信息了。
+```
+
+**Weekly Meal Planning:**
+```
+User: 帮我规划这周的食谱吧，冰箱里有白菜、鸡蛋、番茄和一些肉
 Bot: 好的！我来为你们规划这周的食谱...
      [生成包含营养均衡、避免重复的周食谱和购物清单]
+     已经为你们规划好了！所有菜品都避开了花生、海鲜和香菜。
+```
+
+**Cooking Guidance:**
+```
+User: 今天中午做什么？
+Bot: 根据食谱，今天中午是番茄炒蛋和白菜炖豆腐。需要详细做法吗？
+
+User: 好的，番茄炒蛋怎么做？
+Bot: 番茄炒蛋的做法：
+     [详细步骤...]
+     ⚠️ 提醒：上次做这道菜时忘记了调味，记得在出锅前加盐哦！
+```
+
+**Feedback and Learning:**
+```
+User: 今天的菜有点咸了
+Bot: 好的，我记住了。下次会提醒你少放一点盐。这个反馈已经记录，会帮助我更好地指导你！
 ```
 
 ## 🤝 Contributing

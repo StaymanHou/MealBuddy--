@@ -699,7 +699,7 @@ For complete setup instructions, see [CLAUDE.md#google-drive-setup](../CLAUDE.md
 
 **Any other docs with setup info**: Replace with links like:
 ```markdown
-See [Setup Instructions](../CLAUDE.md#setup) for complete setup guide.
+See [Setup Instructions](../README.md#-setup-instructions) for complete setup guide.
 ```
 
 **Files to Modify**:
