@@ -3,6 +3,26 @@
 > **Comprehensive developer documentation** for contributing to and customizing MealBuddy.
 > For setup instructions and usage examples, see [README.md](README.md).
 
+---
+
+## 📖 Documentation Guide: README.md vs CLAUDE.md
+
+**When to use README.md:**
+- You want to **set up and run** MealBuddy for the first time
+- You need **setup instructions** (prerequisites, configuration, building)
+- You want to see **usage examples** and bot interactions
+- You're a **new user** learning what MealBuddy does
+
+**When to use CLAUDE.md (this file):**
+- You want to **contribute code** or customize the system
+- You need **developer documentation** (testing, architecture, conventions)
+- You're working on **debugging or troubleshooting** issues
+- You need to understand **project structure** and documentation organization
+
+**In short**: README.md = "How to use it" | CLAUDE.md = "How to develop it"
+
+---
+
 ## ⚠️ IMPORTANT: Docker Development Environment
 
 **ALL commands must be run inside Docker containers using docker-compose prefix!**
