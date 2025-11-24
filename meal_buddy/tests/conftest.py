@@ -28,51 +28,23 @@ from typing import Dict, Any
 # Add src directory to Python path for meal_buddy imports
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
+# Add tests directory to Python path for test_data imports
+sys.path.insert(0, os.path.dirname(__file__))
+
 
 # =============================================================================
-# Common Test Data
+# Common Test Data (imported from test_data.py)
 # =============================================================================
 
-SAMPLE_CHAT_ID = "test_chat_123"
-SAMPLE_USER_ID = "user_001"
-SAMPLE_USERNAME = "test_user"
-
-SAMPLE_FAMILY_PROFILE = {
-    "chat_id": SAMPLE_CHAT_ID,
-    "chat_type": "group",
-    "chat_title": "Test Family",
-    "family_members": {
-        SAMPLE_USER_ID: {
-            "username": SAMPLE_USERNAME,
-            "first_name": "Test User",
-            "personal_preferences": {
-                "allergies": ["peanuts"],
-                "dislikes": []
-            }
-        }
-    },
-    "shared_dietary_habits": {
-        "meals_per_day": 3,
-        "cooking_frequency": "daily",
-        "cuisine_preferences": ["Chinese", "Italian"]
-    }
-}
-
-SAMPLE_MEAL_PLAN = {
-    "current_week": {
-        "week_start": "2025-11-18",
-        "week_end": "2025-11-24",
-        "daily_plans": {
-            "Monday": {
-                "lunch": {
-                    "dish": "Tomato Egg Stir-Fry",
-                    "ingredients": ["tomatoes", "eggs", "oil"]
-                }
-            }
-        }
-    },
-    "history": []
-}
+from test_data import (
+    MOCK_CHAT_ID as SAMPLE_CHAT_ID,
+    MOCK_USER_ID as SAMPLE_USER_ID,
+    MOCK_USERNAME as SAMPLE_USERNAME,
+    MOCK_FAMILY_PROFILE as SAMPLE_FAMILY_PROFILE,
+    MOCK_MEAL_PLAN as SAMPLE_MEAL_PLAN,
+    MOCK_CONVERSATION_HISTORY,
+    MOCK_COOKING_FEEDBACK
+)
 
 
 # =============================================================================
@@ -177,8 +149,8 @@ def get_sample_data(data_type: str) -> Dict[str, Any]:
     data_map = {
         'profile': SAMPLE_FAMILY_PROFILE,
         'meal_plan': SAMPLE_MEAL_PLAN,
-        'conversation': {"interactions": [], "metadata": {"total_messages": 0}},
-        'feedback': {"recipes_completed": [], "optimization_notes": [], "stats": {}}
+        'conversation': MOCK_CONVERSATION_HISTORY,
+        'feedback': MOCK_COOKING_FEEDBACK
     }
 
     return data_map.get(data_type, {}).copy()

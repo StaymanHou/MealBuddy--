@@ -5,6 +5,14 @@ Unit tests for MealBuddy Tools.
 import pytest
 from unittest.mock import Mock, patch
 import json
+from test_data import (
+    MOCK_CHAT_ID,
+    MOCK_USER_ID,
+    MOCK_USERNAME,
+    MOCK_FAMILY_PROFILE,
+    MOCK_MEAL_PLAN,
+    get_mock_profile
+)
 from meal_buddy.tools.mealbuddy_tools import (
     get_family_profile,
     update_family_profile,
@@ -22,26 +30,16 @@ class TestMealBuddyTools:
     def test_get_family_profile_success(self, mock_manager_class):
         """Test getting family profile successfully."""
         mock_manager = Mock()
-        mock_manager.load_profile.return_value = {
-            "chat_id": "test_123",
-            "family_members": {
-                "user_1": {
-                    "username": "test_user",
-                    "personal_preferences": {
-                        "allergies": ["peanuts"]
-                    }
-                }
-            }
-        }
+        mock_manager.load_profile.return_value = get_mock_profile()
         mock_manager_class.return_value = mock_manager
 
-        result = get_family_profile.run(chat_id="test_123")
+        result = get_family_profile.run(chat_id=MOCK_CHAT_ID)
 
         # Should return JSON string
         assert isinstance(result, str)
         data = json.loads(result)
-        assert data['chat_id'] == 'test_123'
-        assert 'user_1' in data['family_members']
+        assert data['chat_id'] == MOCK_CHAT_ID
+        assert MOCK_USER_ID in data['family_members']
 
     @patch('meal_buddy.tools.mealbuddy_tools.ChatDataManager')
     def test_get_family_profile_error(self, mock_manager_class):
@@ -50,7 +48,7 @@ class TestMealBuddyTools:
         mock_manager.load_profile.side_effect = Exception("Drive error")
         mock_manager_class.return_value = mock_manager
 
-        result = get_family_profile.run(chat_id="test_123")
+        result = get_family_profile.run(chat_id=MOCK_CHAT_ID)
 
         # Should return error JSON
         assert isinstance(result, str)
@@ -61,10 +59,7 @@ class TestMealBuddyTools:
     def test_update_family_profile_success(self, mock_manager_class):
         """Test updating family profile successfully."""
         mock_manager = Mock()
-        mock_manager.load_profile.return_value = {
-            "chat_id": "test_123",
-            "family_members": {}
-        }
+        mock_manager.load_profile.return_value = get_mock_profile("simple")
         mock_manager.save_profile.return_value = True
         mock_manager_class.return_value = mock_manager
 
@@ -74,7 +69,7 @@ class TestMealBuddyTools:
             }
         })
 
-        result = update_family_profile.run(chat_id="test_123", updates=updates)
+        result = update_family_profile.run(chat_id=MOCK_CHAT_ID, updates=updates)
 
         # Should return success message
         assert '✅' in result
