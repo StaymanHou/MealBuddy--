@@ -57,7 +57,9 @@ docker-compose exec crewai-app python scripts/test_crew.py
 - 📝 Learn from feedback and continuously optimize suggestions
 - 👥 Support multiple family members sharing the same chat
 
-**Status**: ✅ **MVP Complete** (2025-11-03)
+**Status**: See [PROGRESS.md](PROGRESS.md) for current development status.
+
+**Latest**: ✅ MVP Complete | 🚧 Milestone 2 Testing Framework (50%)
 
 ## Tech Stack
 
@@ -543,7 +545,7 @@ Comprehensive product documentation is available in the `product/` directory:
 
 For enhancement ideas and future features, see `POST_MVP_ENHANCEMENTS.md`.
 
-**Current Development Status**: Milestone 2 (Testing Framework) in progress - Days 1-5 complete. See `PROGRESS.md` for detailed implementation history.
+For current development status and milestones, see [PROGRESS.md](PROGRESS.md).
 
 ### Configuration Comparison Framework (Milestone 2 Day 5)
 

@@ -2,7 +2,7 @@
 
 **Milestone**: AI Agent Testing & Evaluation Framework
 **Duration**: 2-3 weeks (14-21 days)
-**Status**: 📋 In Progress (Days 1-5 Complete - 50%)
+**Status**: 📋 In Progress (Days 1-5 Complete - 50%) - See [../PROGRESS.md](../PROGRESS.md) for overall project status
 
 **Last Updated**: 2025-11-23
 

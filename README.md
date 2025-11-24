@@ -81,14 +81,12 @@ For detailed architecture documentation, see **[product/DESIGN-architecture.md](
 
 ## 📊 Project Status
 
-**Current Status**: ✅ MVP Complete (2025-11-03)
+For current development status and milestones, see **[PROGRESS.md](PROGRESS.md)**.
 
-**Development Progress:**
+**Quick Summary:**
 - ✅ **Milestone 1**: MVP Complete (2025-11-03)
 - 🚧 **Milestone 2**: Testing & Evaluation Framework (In Progress - 50%)
 - 📋 **Milestone 3**: Production-Ready Features (Planned)
-
-See [PROGRESS.md](PROGRESS.md) for detailed development history.
 
 ## 🧪 Testing
 

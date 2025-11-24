@@ -1,7 +1,7 @@
 # 饭小宝 (MealBuddy) - Post-MVP Enhancements
 
 **Document Created**: 2025-11-02
-**Status**: Planned for future iterations
+**Status**: See [PROGRESS.md](PROGRESS.md) for current implementation status.
 
 This document tracks enhancements and improvements to be implemented after the MVP release.
 
