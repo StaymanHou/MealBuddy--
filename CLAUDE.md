@@ -462,13 +462,24 @@ docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/run_scenar
 ```
 
 **Test Framework Migration Notes:**
-- **Status**: Gradual migration from unittest to pytest (in progress)
-- **Converted Files** (pure pytest style):
+- **Status**: Gradual migration from unittest to pytest (in progress) - 45% complete
+- **Converted Files** (pure pytest style) - 79/175 tests (45%):
   - `test_smoke.py` - 4 tests
   - `test_google_drive_service.py` - 13 tests
   - `test_configuration_registry.py` - 15 tests
-- **Remaining Files**: Still use `unittest.TestCase` but run perfectly with pytest
+  - `test_chat_data_manager.py` - 18 tests
+  - `test_local_filesystem_service.py` - 24 tests
+  - `test_mealbuddy_tools.py` - 15 tests (no setUp)
+  - `test_integration_models.py` - 12 tests (no setUp)
+  - `test_llm_judge.py` - 7 tests (setUp with pytest.skip)
+- **Remaining Files** (96 tests): Still use `unittest.TestCase` but run perfectly with pytest
+  - Files with complex setUp/tearDown needing manual conversion:
+    - `test_automated_evaluators.py` - 20 tests
+    - `test_comparative_runner.py` - 17 tests
+    - `test_comparative_evaluator.py` - 20 tests
+    - `test_comparison_analyzer.py` - 16 tests
 - **Both runners work**: `pytest` (preferred) and `python meal_buddy/tests/run_tests.py` (legacy)
+- **All 175 tests pass** with both pytest and unittest runners ✅
 - **New tests**: Write in pytest style (use `assert`, fixtures, no classes)
 
 **pytest Conversion Pattern** (for future reference):
