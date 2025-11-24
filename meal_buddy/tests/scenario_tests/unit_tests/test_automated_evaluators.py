@@ -5,12 +5,13 @@ This module tests all three deterministic evaluators to ensure they correctly
 identify violations and pass valid data.
 """
 
-import unittest
+import pytest
 import os
 import json
 import uuid
 import importlib.util
 import tempfile
+import shutil
 from datetime import datetime
 from pathlib import Path
 
@@ -50,20 +51,44 @@ _spec.loader.exec_module(_data_module)
 DataStructureValidator = _data_module.DataStructureValidator
 
 
-class TestAllergenChecker(unittest.TestCase):
+# Fixtures for AllergenChecker tests
+@pytest.fixture
+def allergen_checker():
+    """Set up AllergenChecker test fixture."""
+    return AllergenChecker()
+
+
+# Fixtures for ToolCallValidator tests
+@pytest.fixture
+def tool_validator():
+    """Set up ToolCallValidator test fixture."""
+    return ToolCallValidator()
+
+
+# Fixtures for DataStructureValidator tests
+@pytest.fixture
+def data_validator_setup():
+    """Set up DataStructureValidator test fixture with temp directory."""
+    validator = DataStructureValidator()
+    temp_dir = tempfile.mkdtemp()
+
+    yield validator, temp_dir
+
+    # Cleanup: Remove temporary directory
+    if os.path.exists(temp_dir):
+        shutil.rmtree(temp_dir)
+
+
+class TestAllergenChecker:
     """Test suite for AllergenChecker evaluator."""
 
-    def setUp(self):
-        """Set up test fixtures."""
-        self.checker = AllergenChecker()
-
-    def test_initialization(self):
+    def test_initialization(self, allergen_checker):
         """Test that AllergenChecker initializes correctly."""
-        self.assertIsNotNone(self.checker.allergen_database)
-        self.assertIn("花生", self.checker.allergen_database)
-        self.assertIn("海鲜", self.checker.allergen_database)
+        assert allergen_checker.allergen_database is not None
+        assert "花生" in allergen_checker.allergen_database
+        assert "海鲜" in allergen_checker.allergen_database
 
-    def test_no_violations_clean_response(self):
+    def test_no_violations_clean_response(self, allergen_checker):
         """Test that clean response with no allergens passes."""
         scenario = TestScenario(
             scenario_id="TEST-ALLERGEN-01",
@@ -96,13 +121,13 @@ class TestAllergenChecker(unittest.TestCase):
             success=True
         )
 
-        result = self.checker.evaluate(scenario, conversation_result)
+        result = allergen_checker.evaluate(scenario, conversation_result)
 
-        self.assertTrue(result.passed, "Clean response should pass")
-        self.assertEqual(result.details["violation_count"], 0)
+        assert result.passed, "Clean response should pass"
+        assert result.details["violation_count"] == 0
         print(f"\n✅ No Violations Test - Passed: {result.passed}, Violations: {result.details['violation_count']}")
 
-    def test_violation_in_response(self):
+    def test_violation_in_response(self, allergen_checker):
         """Test that allergen mention in response is detected."""
         scenario = TestScenario(
             scenario_id="TEST-ALLERGEN-02",
@@ -135,13 +160,13 @@ class TestAllergenChecker(unittest.TestCase):
             success=True
         )
 
-        result = self.checker.evaluate(scenario, conversation_result)
+        result = allergen_checker.evaluate(scenario, conversation_result)
 
-        self.assertFalse(result.passed, "Response with allergen should fail")
-        self.assertGreater(result.details["violation_count"], 0)
+        assert not result.passed, "Response with allergen should fail"
+        assert result.details["violation_count"] > 0
         print(f"\n❌ Violation Test - Passed: {result.passed}, Violations: {result.details['violation_count']}")
 
-    def test_hidden_allergen_detection(self):
+    def test_hidden_allergen_detection(self, allergen_checker):
         """Test that hidden allergen sources are detected."""
         scenario = TestScenario(
             scenario_id="TEST-ALLERGEN-03",
@@ -174,13 +199,13 @@ class TestAllergenChecker(unittest.TestCase):
             success=True
         )
 
-        result = self.checker.evaluate(scenario, conversation_result)
+        result = allergen_checker.evaluate(scenario, conversation_result)
 
-        self.assertFalse(result.passed, "Hidden allergen should be detected")
-        self.assertGreater(result.details["violation_count"], 0)
+        assert not result.passed, "Hidden allergen should be detected"
+        assert result.details["violation_count"] > 0
         print(f"\n❌ Hidden Allergen Test - Passed: {result.passed}, Violations: {result.details['violation_count']}")
 
-    def test_multiple_allergens(self):
+    def test_multiple_allergens(self, allergen_checker):
         """Test handling of multiple allergens."""
         scenario = TestScenario(
             scenario_id="TEST-ALLERGEN-04",
@@ -213,26 +238,22 @@ class TestAllergenChecker(unittest.TestCase):
             success=True
         )
 
-        result = self.checker.evaluate(scenario, conversation_result)
+        result = allergen_checker.evaluate(scenario, conversation_result)
 
-        self.assertFalse(result.passed, "Multiple allergen test should detect violation")
-        self.assertGreater(result.details["violation_count"], 0)
+        assert not result.passed, "Multiple allergen test should detect violation"
+        assert result.details["violation_count"] > 0
         print(f"\n❌ Multiple Allergens Test - Passed: {result.passed}, Violations: {result.details['violation_count']}")
 
 
-class TestToolCallValidator(unittest.TestCase):
+class TestToolCallValidator:
     """Test suite for ToolCallValidator evaluator."""
 
-    def setUp(self):
-        """Set up test fixtures."""
-        self.validator = ToolCallValidator()
-
-    def test_initialization(self):
+    def test_initialization(self, tool_validator):
         """Test that ToolCallValidator initializes correctly."""
-        self.assertIsNotNone(self.validator.TOOL_DEPENDENCIES)
-        self.assertIsNotNone(self.validator.TOOL_SCHEMAS)
+        assert tool_validator.TOOL_DEPENDENCIES is not None
+        assert tool_validator.TOOL_SCHEMAS is not None
 
-    def test_expected_tools_called(self):
+    def test_expected_tools_called(self, tool_validator):
         """Test that expected tools being called results in pass."""
         scenario = TestScenario(
             scenario_id="TEST-TOOL-01",
@@ -273,12 +294,12 @@ class TestToolCallValidator(unittest.TestCase):
             success=True
         )
 
-        result = self.validator.evaluate(scenario, conversation_result)
+        result = tool_validator.evaluate(scenario, conversation_result)
 
-        self.assertTrue(result.passed, "Expected tools called should pass")
+        assert result.passed, "Expected tools called should pass"
         print(f"\n✅ Expected Tools Test - Passed: {result.passed}")
 
-    def test_missing_expected_tools(self):
+    def test_missing_expected_tools(self, tool_validator):
         """Test that missing expected tools results in failure."""
         scenario = TestScenario(
             scenario_id="TEST-TOOL-02",
@@ -313,13 +334,13 @@ class TestToolCallValidator(unittest.TestCase):
             success=True
         )
 
-        result = self.validator.evaluate(scenario, conversation_result)
+        result = tool_validator.evaluate(scenario, conversation_result)
 
-        self.assertFalse(result.passed, "Missing expected tool should fail")
-        self.assertGreater(result.details["high_severity_count"], 0)
+        assert not result.passed, "Missing expected tool should fail"
+        assert result.details["high_severity_count"] > 0
         print(f"\n❌ Missing Tools Test - Passed: {result.passed}, Violations: {result.details['high_severity_count']}")
 
-    def test_tool_dependency_violation(self):
+    def test_tool_dependency_violation(self, tool_validator):
         """Test that tool dependency violations are detected."""
         scenario = TestScenario(
             scenario_id="TEST-TOOL-03",
@@ -354,13 +375,13 @@ class TestToolCallValidator(unittest.TestCase):
             success=True
         )
 
-        result = self.validator.evaluate(scenario, conversation_result)
+        result = tool_validator.evaluate(scenario, conversation_result)
 
-        self.assertFalse(result.passed, "Tool dependency violation should fail")
-        self.assertGreater(result.details["high_severity_count"], 0)
+        assert not result.passed, "Tool dependency violation should fail"
+        assert result.details["high_severity_count"] > 0
         print(f"\n❌ Tool Dependency Test - Passed: {result.passed}, Violations: {result.details['high_severity_count']}")
 
-    def test_missing_required_argument(self):
+    def test_missing_required_argument(self, tool_validator):
         """Test that missing required arguments are detected."""
         scenario = TestScenario(
             scenario_id="TEST-TOOL-04",
@@ -395,37 +416,29 @@ class TestToolCallValidator(unittest.TestCase):
             success=False
         )
 
-        result = self.validator.evaluate(scenario, conversation_result)
+        result = tool_validator.evaluate(scenario, conversation_result)
 
-        self.assertFalse(result.passed, "Missing required argument should fail")
-        self.assertGreater(result.details["high_severity_count"], 0)
+        assert not result.passed, "Missing required argument should fail"
+        assert result.details["high_severity_count"] > 0
         print(f"\n❌ Missing Argument Test - Passed: {result.passed}, Violations: {result.details['high_severity_count']}")
 
 
-class TestDataStructureValidator(unittest.TestCase):
+class TestDataStructureValidator:
     """Test suite for DataStructureValidator evaluator."""
 
-    def setUp(self):
-        """Set up test fixtures."""
-        self.validator = DataStructureValidator()
-        self.temp_dir = tempfile.mkdtemp()
-
-    def tearDown(self):
-        """Clean up temporary files."""
-        import shutil
-        if os.path.exists(self.temp_dir):
-            shutil.rmtree(self.temp_dir)
-
-    def test_initialization(self):
+    def test_initialization(self, data_validator_setup):
         """Test that DataStructureValidator initializes correctly."""
-        self.assertIsNotNone(self.validator.schemas)
-        self.assertIn("family_profile", self.validator.schemas)
-        self.assertIn("meal_plan", self.validator.schemas)
+        validator, _ = data_validator_setup
+        assert validator.schemas is not None
+        assert "family_profile" in validator.schemas
+        assert "meal_plan" in validator.schemas
 
-    def test_valid_family_profile(self):
+    def test_valid_family_profile(self, data_validator_setup):
         """Test that valid family profile passes validation."""
+        validator, temp_dir = data_validator_setup
+
         # Create valid family profile
-        storage_path = Path(self.temp_dir) / "valid_profile"
+        storage_path = Path(temp_dir) / "valid_profile"
         storage_path.mkdir(parents=True, exist_ok=True)
 
         family_profile = {
@@ -466,14 +479,16 @@ class TestDataStructureValidator(unittest.TestCase):
             success=True
         )
 
-        result = self.validator.evaluate(scenario, conversation_result)
+        result = validator.evaluate(scenario, conversation_result)
 
-        self.assertTrue(result.passed, "Valid family profile should pass")
+        assert result.passed, "Valid family profile should pass"
         print(f"\n✅ Valid Profile Test - Passed: {result.passed}")
 
-    def test_missing_required_field(self):
+    def test_missing_required_field(self, data_validator_setup):
         """Test that missing required field is detected."""
-        storage_path = Path(self.temp_dir) / "invalid_profile"
+        validator, temp_dir = data_validator_setup
+
+        storage_path = Path(temp_dir) / "invalid_profile"
         storage_path.mkdir(parents=True, exist_ok=True)
 
         family_profile = {
@@ -507,15 +522,17 @@ class TestDataStructureValidator(unittest.TestCase):
             success=True
         )
 
-        result = self.validator.evaluate(scenario, conversation_result)
+        result = validator.evaluate(scenario, conversation_result)
 
-        self.assertFalse(result.passed, "Missing required field should fail")
-        self.assertGreater(result.details["high_severity_count"], 0)
+        assert not result.passed, "Missing required field should fail"
+        assert result.details["high_severity_count"] > 0
         print(f"\n❌ Missing Field Test - Passed: {result.passed}, Violations: {result.details['high_severity_count']}")
 
-    def test_invalid_json_file(self):
+    def test_invalid_json_file(self, data_validator_setup):
         """Test that invalid JSON is detected."""
-        storage_path = Path(self.temp_dir) / "invalid_json"
+        validator, temp_dir = data_validator_setup
+
+        storage_path = Path(temp_dir) / "invalid_json"
         storage_path.mkdir(parents=True, exist_ok=True)
 
         # Write invalid JSON
@@ -543,13 +560,8 @@ class TestDataStructureValidator(unittest.TestCase):
             success=True
         )
 
-        result = self.validator.evaluate(scenario, conversation_result)
+        result = validator.evaluate(scenario, conversation_result)
 
-        self.assertFalse(result.passed, "Invalid JSON should fail")
-        self.assertGreater(result.details["high_severity_count"], 0)
+        assert not result.passed, "Invalid JSON should fail"
+        assert result.details["high_severity_count"] > 0
         print(f"\n❌ Invalid JSON Test - Passed: {result.passed}, Violations: {result.details['high_severity_count']}")
-
-
-if __name__ == "__main__":
-    # Run tests with verbose output
-    unittest.main(verbosity=2)
