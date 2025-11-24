@@ -121,7 +121,6 @@ MealBuddy/
 ├── Dockerfile                       # Container definition
 ├── requirements.txt                 # Python dependencies
 ├── PROGRESS.md                      # Implementation history
-├── POST_MVP_ENHANCEMENTS.md         # Future enhancements
 └── CLAUDE.md                        # This file
 ```
 
@@ -170,7 +169,7 @@ This project follows a clear documentation taxonomy based on **purpose** rather 
 **Examples**:
 - `PROGRESS.md` - Historical development log (special case, append-only)
 - `product/PLAN-milestone-2.md` - Implementation timeline
-- `POST_MVP_ENHANCEMENTS.md` - Future roadmap (special case)
+- `product/PLAN-post-mvp.md` - Future roadmap and enhancements
 - `REFACTORING_PLAN.md` - Work planning
 
 **Characteristics**:
@@ -233,7 +232,7 @@ This project follows a clear documentation taxonomy based on **purpose** rather 
 |---------|----------|--------|
 | Master setup guide | `CLAUDE.md` | Special case |
 | Development history | `PROGRESS.md` | Special case |
-| Future roadmap | `POST_MVP_ENHANCEMENTS.md` | Special case |
+| Future roadmap | `product/PLAN-post-mvp.md` | Project management |
 | System architecture | `product/DESIGN-architecture.md` | Technical reference |
 | Product requirements | `product/GUIDE-requirements.md` | User guide |
 | Milestone plans | `product/PLAN-milestone-*.md` | Project management |
@@ -543,7 +542,7 @@ Comprehensive product documentation is available in the `product/` directory:
 - **`PLAN-milestone-3.md`** - Production features milestone (Draft)
 - **`archive/implementation-plan.md`** - Original MVP roadmap (Archived)
 
-For enhancement ideas and future features, see `POST_MVP_ENHANCEMENTS.md`.
+For enhancement ideas and future features, see [product/PLAN-post-mvp.md](product/PLAN-post-mvp.md).
 
 For current development status and milestones, see [PROGRESS.md](PROGRESS.md).
 

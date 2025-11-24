@@ -80,7 +80,7 @@ grep -r "configuration-comparison-usage-guide.md" --include="*.md" .
 **Files to Update After Rename**:
 - 📝 UPDATE: `CLAUDE.md` (update all product/ doc references)
 - 📝 UPDATE: `PROGRESS.md` (update all product/ doc references)
-- 📝 UPDATE: `POST_MVP_ENHANCEMENTS.md` (update references if any)
+- 📝 UPDATE: `product/PLAN-post-mvp.md` (update references if any)
 - 📝 UPDATE: All files in `product/` (update cross-references)
 - 📝 UPDATE: `REFACTORING_PLAN.md` (this file - update task references)
 
@@ -594,7 +594,7 @@ Development status appears in 4+ places with inconsistencies:
 - `CLAUDE.md` (line 57): "Status: ✅ MVP Complete (2025-11-03)"
 - `CLAUDE.md` (line 405): "Current Development Status: Milestone 2 (Testing Framework) in progress - Days 1-5 complete"
 - `PROGRESS.md` (lines 3-8): "Achievement Date: 2025-11-03"
-- `POST_MVP_ENHANCEMENTS.md` (line 4): Has status field
+- `product/PLAN-post-mvp.md` (line 4): Has status field
 - `milestone-2-impl-plan.md` (lines 5-6): "Status: 📋 In Progress (Days 1-5 Complete)"
 - `milestone-2-testing-framework.md`: "Status: 📋 Planned" ← **CONTRADICTION!**
 
@@ -626,7 +626,7 @@ Development status appears in 4+ places with inconsistencies:
 **Latest**: ✅ MVP Complete | 🚧 Milestone 2 Testing Framework (50%)
 ```
 
-**`POST_MVP_ENHANCEMENTS.md`**:
+**`product/PLAN-post-mvp.md`**:
 ```markdown
 Status: See [PROGRESS.md](../PROGRESS.md) for current implementation status.
 ```
@@ -639,7 +639,7 @@ Status: See [PROGRESS.md](../PROGRESS.md) for current implementation status.
 **Files to Modify**:
 - 📝 UPDATE: `PROGRESS.md` (add structured status table)
 - 📝 UPDATE: `CLAUDE.md` (replace status with link)
-- 📝 UPDATE: `POST_MVP_ENHANCEMENTS.md` (link to PROGRESS.md)
+- 📝 UPDATE: `product/PLAN-post-mvp.md` (link to PROGRESS.md)
 - 📝 UPDATE: `product/milestone-2-impl-plan.md` (link to PROGRESS.md)
 - 📝 UPDATE: `product/milestone-2-testing-framework.md` (fix contradictory status)
 

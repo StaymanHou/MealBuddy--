@@ -430,9 +430,9 @@ These will be answered during detailed planning before Milestone 3 starts.
 
 ## 📚 References
 
-- `POST_MVP_ENHANCEMENTS.md` - Detailed enhancement descriptions
-- `PROGRESS.md` - MVP completion and known issues
-- `product/DESIGN-milestone-2-framework.md` - Testing framework overview
+- `PLAN-post-mvp.md` - Detailed enhancement descriptions
+- `../PROGRESS.md` - MVP completion and known issues
+- `DESIGN-milestone-2-framework.md` - Testing framework overview
 
 ---
 

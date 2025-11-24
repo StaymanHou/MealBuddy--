@@ -158,7 +158,7 @@ All issues were fixed and verified during testing.
 
 ## Known Issues & Enhancement Opportunities
 
-All enhancement opportunities have been documented in `POST_MVP_ENHANCEMENTS.md`.
+All enhancement opportunities have been documented in [product/PLAN-post-mvp.md](product/PLAN-post-mvp.md).
 
 ### High Priority
 1. **Dietary Restriction Enforcement** - Meal plans don't always enforce allergen restrictions (SAFETY CRITICAL)
@@ -174,7 +174,7 @@ All enhancement opportunities have been documented in `POST_MVP_ENHANCEMENTS.md`
 7. Long message handling (Telegram auto-split)
 8. Various feature expansions (image recognition, multi-language, etc.)
 
-See `POST_MVP_ENHANCEMENTS.md` for detailed descriptions and implementation plans.
+See [product/PLAN-post-mvp.md](product/PLAN-post-mvp.md) for detailed descriptions and implementation plans.
 
 ---
 
@@ -424,7 +424,7 @@ See `product/milestone-2-impl-plan.md` for detailed day-by-day breakdown.
 **Project Documentation**:
 - `CLAUDE.md` - Main project documentation and setup guide
 - `PROGRESS.md` - This file - implementation history and roadmap
-- `POST_MVP_ENHANCEMENTS.md` - Future enhancements and improvement ideas
+- `product/PLAN-post-mvp.md` - Future enhancements and improvement ideas
 
 **Product Documentation**:
 - `product/requirements.md` - Product requirements and use cases

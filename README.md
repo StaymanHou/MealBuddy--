@@ -77,7 +77,7 @@ For detailed architecture documentation, see **[product/DESIGN-architecture.md](
 | [PROGRESS.md](PROGRESS.md) | Development history and current status |
 | [product/GUIDE-requirements.md](product/GUIDE-requirements.md) | Product requirements and use cases |
 | [product/DESIGN-architecture.md](product/DESIGN-architecture.md) | System architecture and data models |
-| [POST_MVP_ENHANCEMENTS.md](POST_MVP_ENHANCEMENTS.md) | Future enhancements and roadmap |
+| [product/PLAN-post-mvp.md](product/PLAN-post-mvp.md) | Future enhancements and roadmap |
 
 ## 📊 Project Status
 
