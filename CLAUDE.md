@@ -21,6 +21,8 @@ pip install <package>                 # ❌
 - `docker-compose exec crewai-app bash` - Access container shell
 - `docker-compose logs -f crewai-app` - View logs
 
+For a complete list of all Docker commands, see [Docker Commands Quick Reference](#docker-commands).
+
 **Running the Bot:**
 ```bash
 docker-compose exec crewai-app python -m meal_buddy.src.meal_buddy.telegram_bot
@@ -483,6 +485,106 @@ def test_data():
 def test_something(test_data):
     assert test_data["key"] == "value"
 ```
+
+## Docker Commands Quick Reference {#docker-commands}
+
+This section provides a comprehensive reference for all Docker commands used in the project. Use this as a quick lookup guide.
+
+### Container Management
+
+| Task | Command |
+|------|---------|
+| Build container | `docker-compose build` |
+| Rebuild (no cache) | `docker-compose build --no-cache` |
+| Start container | `docker-compose up -d` |
+| Stop container | `docker-compose down` |
+| Stop and remove volumes | `docker-compose down -v` |
+| Access container shell | `docker-compose exec crewai-app bash` |
+| View logs (follow) | `docker-compose logs -f crewai-app` |
+| View logs (last 100) | `docker-compose logs --tail=100 crewai-app` |
+
+### Running the Bot
+
+```bash
+# Start the bot manually (inside container or via exec)
+docker-compose exec crewai-app python -m meal_buddy.src.meal_buddy.telegram_bot
+
+# Or access shell first, then run
+docker-compose exec crewai-app bash
+python -m meal_buddy.src.meal_buddy.telegram_bot
+
+# Stop the bot: Press Ctrl+C
+```
+
+### Running Tests
+
+```bash
+# Run all tests with pytest (RECOMMENDED)
+docker-compose exec crewai-app pytest meal_buddy/tests/ -v
+
+# Run specific test file
+docker-compose exec crewai-app pytest meal_buddy/tests/test_NAME.py -v
+
+# Run with coverage
+docker-compose exec crewai-app pytest meal_buddy/tests/ --cov=meal_buddy --cov-report=term-missing
+
+# Legacy unittest runner (still works)
+docker-compose exec crewai-app python meal_buddy/tests/run_tests.py
+```
+
+### Verification Scripts
+
+```bash
+# Test Google Drive connection
+docker-compose exec crewai-app python scripts/test_google_drive.py
+
+# Test DeepSeek LLM
+docker-compose exec crewai-app python scripts/test_deepseek.py
+
+# Test CrewAI integration
+docker-compose exec crewai-app python scripts/test_crew.py
+
+# Test bot startup (fast, no API calls)
+docker-compose exec crewai-app python scripts/test_bot_startup.py
+```
+
+### Scenario Tests (Milestone 2)
+
+```bash
+# List all available scenarios
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/run_scenario.py --list
+
+# Run specific scenario
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/run_scenario.py --scenario onboarding_simple_01 --evaluate
+
+# Run scenario test demos
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/demos/demo_day2.py
+docker-compose exec crewai-app python meal_buddy/tests/scenario_tests/demos/demo_day5.py
+```
+
+### Troubleshooting Commands
+
+```bash
+# Restart container after code changes
+docker-compose down && docker-compose up -d
+
+# Full rebuild (clears cache)
+docker-compose down -v
+docker-compose build --no-cache
+docker-compose up -d
+
+# Install new Python package
+docker-compose exec crewai-app pip install <package-name>
+docker-compose restart crewai-app
+
+# Check container status
+docker-compose ps
+
+# View container resource usage
+docker stats
+```
+
+**Pro Tip**: For detailed testing examples and all available test commands, see the [Running Tests](#running-tests) section above.
 
 ## Configuration
 

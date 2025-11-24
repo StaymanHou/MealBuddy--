@@ -193,18 +193,11 @@ See [product/DESIGN-architecture.md](product/DESIGN-architecture.md) for complet
 
 ## How to Run the Bot
 
-**Start the bot:**
+**Commands**: See [CLAUDE.md - Docker Commands Quick Reference](CLAUDE.md#docker-commands) for all available commands.
+
+**Quick start:**
 ```bash
 docker-compose exec crewai-app python -m meal_buddy.src.meal_buddy.telegram_bot
-```
-
-**Run tests:**
-```bash
-# Unit tests
-docker-compose exec crewai-app python meal_buddy/tests/run_tests.py
-
-# Integration tests
-docker-compose exec crewai-app python scripts/test_crew.py
 ```
 
 **Stop the bot:**
