@@ -164,30 +164,16 @@ See `POST_MVP_ENHANCEMENTS.md` for detailed descriptions and implementation plan
 
 ---
 
-## Technical Architecture Summary
+## Technical Architecture
 
-### Components
-- **Storage Layer**: GoogleDriveService + ChatDataManager
-- **Tool Layer**: 6 CrewAI tools for agent operations
-- **Agent Layer**: Single MealBuddy Agent with CrewAI Hierarchical Process
-- **Interface Layer**: Telegram bot with python-telegram-bot v22.5
+See [product/DESIGN-architecture.md](product/DESIGN-architecture.md) for complete system architecture.
 
-### Data Storage
-- **Location**: Google Drive (OAuth 2.0)
-- **Structure**: One folder per chat_id (family)
-- **Files per Family**:
-  - `family_profile.json` - Members and preferences
-  - `meal_plans.json` - Weekly schedules and shopping lists
-  - `conversation_history.json` - Interaction logs
-  - `cooking_feedback.json` - User feedback and learning notes
-
-### Tech Stack
-- CrewAI v1.3.0 (Hierarchical Process)
-- DeepSeek LLM (OpenAI-compatible)
-- python-telegram-bot v22.5
-- Google Drive API v3
-- Docker & Docker Compose
-- Python 3.11
+**Key Decisions Made During MVP**:
+- Adopted CrewAI Hierarchical Process (automatic manager + single agent)
+- Chose Google Drive for data persistence (OAuth 2.0, JSON-based)
+- Implemented chat_id-based data isolation (one family per chat)
+- 6 specialized tools for all agent operations
+- 4 JSON files per family (profile, meal plans, history, feedback)
 
 ---
 

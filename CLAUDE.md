@@ -70,39 +70,15 @@ docker-compose exec crewai-app python scripts/test_crew.py
 
 ## Architecture
 
-The bot uses CrewAI's **Hierarchical Process** with:
+MealBuddy uses CrewAI's Hierarchical Process with a single agent and 6 specialized tools.
 
-### Agent Hierarchy
-```
-CrewAI Automatic Manager (Hierarchical Process)
-    ↓ coordinates
-MealBuddy Agent (Executor with 6 tools)
-```
+**For complete architecture details, see [product/DESIGN-architecture.md](product/DESIGN-architecture.md)**
 
-### Key Components
-- **Automatic Crew Manager**: CrewAI's built-in manager handles task coordination in Hierarchical mode
-- **MealBuddy Agent**: Single agent with all 6 specialized tools
-- **Tool Layer**: Data operations (profile management, meal planning, cooking guidance, feedback)
-- **Storage Layer**: Chat ID-based data isolation on Google Drive
-- **Data Isolation**: Each Telegram chat_id represents one family with shared data
-
-### Data Storage
-- **Google Drive**: JSON-based storage, one folder per family (chat_id)
-- **4 Data Files per Family**:
-  - `family_profile.json` - Family members and dietary preferences
-  - `meal_plans.json` - Weekly meal schedules and shopping lists
-  - `conversation_history.json` - Interaction logs
-  - `cooking_feedback.json` - User feedback and optimization notes
-
-### Agent Tools
-
-The MealBuddy Agent has 6 specialized tools:
-- `get_family_profile` - Retrieve family preferences and dietary restrictions
-- `update_family_profile` - Update family member information and preferences
-- `get_meal_plan` - Get current or historical meal plans
-- `create_weekly_meal_plan` - Generate new weekly meal plans with shopping lists
-- `get_cooking_instructions` - Provide personalized cooking guidance with reminders
-- `save_feedback` - Record user feedback and learning optimization notes
+**Quick Summary**:
+- **Agent**: Single MealBuddy agent coordinated by CrewAI's automatic manager
+- **Tools**: 6 specialized tools (profile, meal planning, cooking instructions, feedback)
+- **Storage**: Google Drive with JSON files, one folder per family (chat_id isolation)
+- **Data Files**: 4 per family (profile, meal plans, conversation history, feedback)
 
 ## Project Structure
 
